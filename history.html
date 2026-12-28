@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History — Multimodal Brain Tumor Analysis System{% endblock %}
+{% block page_title %}Clinical Analysis History{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+        margin-bottom: 1.25rem;
+    }
+    .filter-bar input[type="text"],
+    .filter-bar select {
+        padding: 0.48rem 0.85rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        font-size: 0.85rem;
+        color: var(--text-main);
+        background: #fff;
+        transition: border-color 0.15s;
+    }
+    .filter-bar input[type="text"]:focus,
+    .filter-bar select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .filter-bar input[type="date"] {
+        padding: 0.46rem 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        font-size: 0.82rem;
+        color: var(--text-main);
+        background: #fff;
+    }
+    .filter-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+    .filter-divider {
+        width: 1px;
+        height: 24px;
+        background: var(--border-color);
+        flex-shrink: 0;
+    }
+    .sort-btn {
+        cursor: pointer;
+        user-select: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .sort-btn svg { transition: transform 0.2s; }
+    .sort-btn.asc svg  { transform: rotate(0deg); }
+    .sort-btn.desc svg { transform: rotate(180deg); }
+    #results-count {
+        font-size: 0.82rem;
+        color: var(--text-subtle);
+        margin-left: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Stored Brain Tumor Analyses</h3>
+            <p class="card-subtitle">Complete historical record of MRI segmentations, CT classifications, and PET 3D studies</p>
+        </div>
+        <!-- Modality Filter Buttons -->
+        <div style="display:flex;gap:0.5rem;">
+            <button class="btn btn-secondary btn-sm history-filter active" data-modality="ALL">All (0)</button>
+            <button class="btn btn-secondary btn-sm history-filter" data-modality="MRI">MRI</button>
+            <button class="btn btn-secondary btn-sm history-filter" data-modality="CT">CT</button>
+            <button class="btn btn-secondary btn-sm history-filter" data-modality="PET">PET</button>
+        </div>
+    </div>
+
+    <!-- ── Filter & Sort Bar ── -->
+    <div class="filter-bar">
+        <!-- Search -->
+        <input type="text" id="history-search" placeholder="Search ID, filename, prediction..." style="width:260px;">
+
+        <div class="filter-divider"></div>
+
+        <!-- Sort by -->
+        <span class="filter-label">Sort:</span>
+        <select id="sort-field">
+            <option value="created_at">Date & Time</option>
+            <option value="modality">Modality</option>
+            <option value="inference_time">Inference Time</option>
+            <option value="prediction">Prediction</option>
+        </select>
+        <select id="sort-dir">
+            <option value="desc">Newest first</option>
+            <option value="asc">Oldest first</option>
+        </select>
+
+        <div class="filter-divider"></div>
+
+        <!-- Date range -->
+        <span class="filter-label">From:</span>
+        <input type="date" id="date-from">
+        <span class="filter-label">To:</span>
+        <input type="date" id="date-to">
+
+        <div class="filter-divider"></div>
+
+        <!-- Prediction filter -->
+        <select id="pred-filter">
+            <option value="ALL">All Predictions</option>
+            <option value="tumor">Tumor Detected</option>
+            <option value="no_tumor">No Tumor</option>
+            <option value="gtv">GTV Uptake</option>
+        </select>
+
+        <!-- Clear filters -->
+        <button id="clear-filters-btn" class="btn btn-secondary btn-sm" style="margin-left:auto;">Clear</button>
+        <button id="refresh-history-btn" class="btn btn-secondary btn-sm" style="display:inline-flex;align-items:center;gap:5px;">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+            Refresh
+        </button>
+    </div>
+
+    <!-- Results count -->
+    <div style="display:flex;align-items:center;margin-bottom:0.75rem;">
+        <span id="results-count" style="font-size:0.82rem;color:var(--text-subtle);"></span>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Analysis ID</th>
+                    <th>Modality</th>
+                    <th>Source File</th>
+                    <th>Prediction</th>
+                    <th>Inference Time</th>
+                    <th>Date & Time</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="history-table-tbody">
+                <tr>
+                    <td colspan="7" style="text-align:center;padding:3rem;">
+                        <span class="spinner"></span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let allAnalyses   = [];
+let activeModality = 'ALL';
+let sortCol        = 'created_at';
+let sortDir        = 'desc';
+
+// ── Init ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    loadHistory();
+
+    // Modality pills
+    document.querySelectorAll('.history-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.history-filter').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeModality = btn.dataset.modality;
+            renderHistory();
+        });
+    });
+
+    // Search / dropdowns / date
+    ['history-search','sort-field','sort-dir','date-from','date-to','pred-filter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+            sortCol = document.getElementById('sort-field').value;
+            sortDir = document.getElementById('sort-dir').value;
+            renderHistory();
+        });
+    });
+
+    // Column-header click sort
+    document.querySelectorAll('th.sort-btn').forEach(th => {
+        th.addEventListener('click', () => {
+            const col = th.dataset.col;
+            if (sortCol === col) {
+                sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortCol = col;
+                sortDir = 'desc';
+            }
+            document.getElementById('sort-field').value = sortCol;
+            document.getElementById('sort-dir').value   = sortDir;
+            document.querySelectorAll('th.sort-btn').forEach(t => t.classList.remove('asc','desc'));
+            th.classList.add(sortDir);
+            renderHistory();
+        });
+    });
+
+    document.getElementById('refresh-history-btn')?.addEventListener('click', loadHistory);
+
+    document.getElementById('clear-filters-btn')?.addEventListener('click', () => {
+        document.getElementById('history-search').value = '';
+        document.getElementById('sort-field').value     = 'created_at';
+        document.getElementById('sort-dir').value       = 'desc';
+        document.getElementById('date-from').value      = '';
+        document.getElementById('date-to').value        = '';
+        document.getElementById('pred-filter').value    = 'ALL';
+        sortCol = 'created_at'; sortDir = 'desc';
+        renderHistory();
+    });
+});
+
+// ── Load ─────────────────────────────────────────────────────────
+async function loadHistory() {
+    try {
+        const res  = await fetch('/api/analysis');
+        const data = await res.json();
+        if (data.success) {
+            allAnalyses = data.analyses || [];
+            renderHistory();
+        }
+    } catch (e) {
+        console.error('Failed to load history:', e);
+    }
+}
+
+// ── Render ────────────────────────────────────────────────────────
+function renderHistory() {
+    const tbody    = document.getElementById('history-table-tbody');
+    const search   = document.getElementById('history-search')?.value.toLowerCase().trim() || '';
+    const dateFrom = document.getElementById('date-from')?.value || '';
+    const dateTo   = document.getElementById('date-to')?.value   || '';
+    const predFilt = document.getElementById('pred-filter')?.value || 'ALL';
+
+    let filtered = [...allAnalyses];
+
+    // Modality pill filter
+    if (activeModality !== 'ALL') {
+        filtered = filtered.filter(a => a.modality === activeModality);
+    }
+
+    // Prediction filter
+    if (predFilt !== 'ALL') {
+        const map = { tumor: 'tumor', no_tumor: 'no tumor', gtv: 'gtv' };
+        const keyword = map[predFilt] || '';
+        filtered = filtered.filter(a => a.prediction.toLowerCase().includes(keyword));
+    }
+
+    // Date range filter (created_at is like "2026-08-23 13:11:44")
+    if (dateFrom) {
+        filtered = filtered.filter(a => a.created_at && a.created_at >= dateFrom);
+    }
+    if (dateTo) {
+        const endDay = dateTo + ' 23:59:59';
+        filtered = filtered.filter(a => a.created_at && a.created_at <= endDay);
+    }
+
+    // Text search
+    if (search) {
+        filtered = filtered.filter(a =>
+            (a.analysis_id || '').toLowerCase().includes(search) ||
+            (a.filename    || '').toLowerCase().includes(search) ||
+            (a.prediction  || '').toLowerCase().includes(search)
+        );
+    }
+
+    // Sort
+    filtered.sort((a, b) => {
+        let va = a[sortCol] ?? '';
+        let vb = b[sortCol] ?? '';
+        if (sortCol === 'inference_time') { va = parseFloat(va); vb = parseFloat(vb); }
+        if (va < vb) return sortDir === 'asc' ? -1 : 1;
+        if (va > vb) return sortDir === 'asc' ?  1 : -1;
+        return 0;
+    });
+
+    // Update modality pill counts
+    const allCount = allAnalyses.length;
+    document.querySelector('.history-filter[data-modality="ALL"]').textContent = `All (${allCount})`;
+
+    // Results count
+    document.getElementById('results-count').textContent =
+        filtered.length === allCount
+            ? `${allCount} record${allCount !== 1 ? 's' : ''}`
+            : `${filtered.length} of ${allCount} record${allCount !== 1 ? 's' : ''}`;
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center;padding:3rem;color:var(--text-subtle);">
+                    No matching analysis records found.
+                </td>
+            </tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(a => {
+        let badgeClass = 'badge-mri';
+        if (a.modality === 'CT')  badgeClass = 'badge-ct';
+        if (a.modality === 'PET') badgeClass = 'badge-pet';
+
+        const isTumor  = (a.prediction || '').toLowerCase().includes('tumor');
+        const predBadge = isTumor ? 'badge-danger' : 'badge-success';
+
+        return `
+            <tr>
+                <td><strong class="mono" style="font-size:0.85rem;color:var(--primary);">${a.analysis_id}</strong></td>
+                <td><span class="badge ${badgeClass}">${a.modality}</span></td>
+                <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${a.filename}">${a.filename}</td>
+                <td><span class="badge ${predBadge}">${a.prediction}</span></td>
+                <td><span class="mono">${a.inference_time}s</span></td>
+                <td style="color:var(--text-subtle);font-size:0.82rem;">${a.created_at || 'N/A'}</td>
+                <td style="text-align:right;white-space:nowrap;">
+                    <a href="/api/analysis/pdf/${a.analysis_id}" class="btn btn-primary btn-sm" style="margin-right:4px;" title="Download PDF Report">PDF</a>
+                    <a href="/analysis/${a.analysis_id}/report" class="btn btn-secondary btn-sm" style="margin-right:4px;">Report</a>
+                    <button onclick="deleteAnalysisRecord(${a.id}, '${a.analysis_id}')" class="btn btn-danger btn-sm">Delete</button>
+                </td>
+            </tr>`;
+    }).join('');
+}
+
+// ── Delete ────────────────────────────────────────────────────────
+async function deleteAnalysisRecord(id, uid) {
+    if (!confirm(`Delete analysis ${uid}? This cannot be undone.`)) return;
+    try {
+        const res  = await fetch(`/api/analysis/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+            App.showToast(`Analysis ${uid} deleted.`, 'success', 'Deleted');
+            allAnalyses = allAnalyses.filter(a => a.id !== id);
+            renderHistory();
+        } else {
+            App.showToast(data.error || 'Failed to delete record', 'error', 'Error');
+        }
+    } catch (e) {
+        App.showToast('Network error while deleting record.', 'error');
+    }
+}
+</script>
+{% endblock %}

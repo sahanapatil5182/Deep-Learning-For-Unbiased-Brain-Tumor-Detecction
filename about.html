@@ -1,0 +1,130 @@
+{% extends "base_public.html" %}
+
+{% block title %}About Us &mdash; Brain Tumor Detection{% endblock %}
+{% block page_title %}About the Multimodal System{% endblock %}
+
+{% block content %}
+<div class="card" style="padding:2rem;margin-bottom:1.5rem;">
+    <div class="card-header" style="border-bottom:1px solid var(--border-color);padding-bottom:1.25rem;margin-bottom:1.5rem;">
+        <div>
+            <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--primary);margin-bottom:0.25rem;">
+                Clinical Decision-Support &amp; Research Platform
+            </div>
+            <h2 class="card-title" style="font-size:1.6rem;font-weight:800;letter-spacing:-0.02em;">Brain Tumor AI &mdash; Multimodal Analysis System</h2>
+            <p class="card-subtitle" style="font-size:0.9rem;margin-top:0.25rem;">
+                Unified deep-learning infrastructure synthesizing Magnetic Resonance Imaging (MRI), Computed Tomography (CT), and Positron Emission Tomography (PET).
+            </p>
+        </div>
+        <span class="badge badge-primary" style="padding:0.4rem 0.9rem;font-size:0.82rem;">Production v{{ app_version }}</span>
+    </div>
+    
+    <div style="margin-bottom:2.25rem;line-height:1.7;color:var(--text-main);font-size:0.95rem;">
+        <p style="margin-bottom:1rem;Deep Learning For Unbiased Brain Tumor Detection">
+            The <strong> System</strong> is a full-stack, research-grade medical artificial intelligence platform developed to assist clinicians, neuro-radiologists, and oncology researchers in rapid radiological analysis, tumor boundary segmentation, acute pathology triage, and 3D metabolic volume quantification.
+        </p>
+        <p>
+            By unifying specialized deep neural network architectures into a single secure web environment, the system bridges the gap between raw DICOM imaging physics and actionable quantitative biomarkers.
+        </p>
+    </div>
+
+    <!-- Modality Physics & Deep Learning Engines -->
+    <h3 style="font-size:1.2rem;font-weight:800;color:var(--text-main);margin-bottom:1.25rem;letter-spacing:-0.01em;">
+        Multimodal Radiographic Modalities &amp; Neural Architectures
+    </h3>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:1.5rem;margin-bottom:2.5rem;">
+        <!-- MRI Card -->
+        <div style="background:#f8fafc;padding:1.5rem;border-radius:var(--radius-lg);border:1px solid var(--border-color);border-top:4px solid #0284c7;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                <span class="badge badge-mri">MRI Modality</span>
+                <strong style="font-size:0.85rem;color:var(--text-muted);">Dual Diagnostic Mode</strong>
+            </div>
+            <h4 style="font-size:1.1rem;font-weight:800;color:var(--text-main);margin-bottom:0.5rem;">Dual MRI AI Engines (Segmentation &amp; Classification)</h4>
+            <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.5;margin-bottom:1rem;">
+                Provides clinicians with two specialized AI pipelines:
+                <br/><strong>1. 4-Class ResNet-34 U-Net (Segmentation):</strong> Pixel-level boundary localization generating binary tumor masks, boundary overlays, and exact area measurements in mm&sup2; (trained via <code>training_Files/MRI_Training_.ipynb</code>).
+                <br/><strong>2. EfficientNet-B0 4-Class Classifier:</strong> Categorizes scans into Glioma, Meningioma, Pituitary Tumor, or No Tumor with Grad-CAM activation heatmaps.
+            </p>
+            <div style="font-size:0.8rem;color:var(--text-main);font-weight:600;">
+                <div>&bull; Segmentation Benchmark: <strong>99.12% Accuracy | 88.30% Precision | 82.21% F1 (Test performance against synthetic/pseudo segmentation masks)</strong></div>
+                <div style="margin-top:4px;">&bull; Classification Benchmark: <strong>99.31% Accuracy | 99.0% F1-Score</strong></div>
+                <div style="margin-top:4px;">&bull; Outputs: Binary lesion mask, boundary contour overlay, Grad-CAM heatmap, area metrics</div>
+            </div>
+        </div>
+
+        <!-- CT Card -->
+        <div style="background:#f8fafc;padding:1.5rem;border-radius:var(--radius-lg);border:1px solid var(--border-color);border-top:4px solid #0f766e;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                <span class="badge badge-ct">CT Modality</span>
+                <strong style="font-size:0.85rem;color:var(--text-muted);">Rapid Screening</strong>
+            </div>
+            <h4 style="font-size:1.1rem;font-weight:800;color:var(--text-main);margin-bottom:0.5rem;">EfficientNet-B0 CNN Classifier</h4>
+            <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.5;margin-bottom:1rem;">
+                Engineered for rapid emergency department triage and intracranial mass screening. Employs compound coefficient scaling to classify acute density shifts, mass effects, and tumor presence with calibrated softmax probability distributions.
+            </p>
+            <div style="font-size:0.8rem;color:var(--text-main);font-weight:600;">
+                <div>&bull; Benchmark Metric: <strong>99.57% Accuracy | 0.9998 ROC-AUC</strong></div>
+                <div style="margin-top:4px;">&bull; Output: Binary neoplasm classification &amp; calibrated confidence</div>
+            </div>
+        </div>
+
+        <!-- PET Card -->
+        <div style="background:#f8fafc;padding:1.5rem;border-radius:var(--radius-lg);border:1px solid var(--border-color);border-top:4px solid #7c3aed;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                <span class="badge badge-pet">PET Modality</span>
+                <strong style="font-size:0.85rem;color:var(--text-muted);">3D DICOM Series</strong>
+            </div>
+            <h4 style="font-size:1.1rem;font-weight:800;color:var(--text-main);margin-bottom:0.5rem;">nnU-Net v2 PlainConvUNet (5-Fold Ensemble)</h4>
+            <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.5;margin-bottom:1rem;">
+                State-of-the-art self-configuring 3D convolutional network trained on 292 amino-acid PET studies (Dataset903 MATTO/GLIAA). Quantifies metabolic radiotracer uptake and extracts 3D Gross Tumor Volume (GTV cm&sup3;) for stereotactic radiotherapy planning.
+            </p>
+            <div style="font-size:0.8rem;color:var(--text-main);font-weight:600;">
+                <div>&bull; Benchmark Metric: <strong>69.62% 5-Fold Mean Dice</strong></div>
+                <div style="margin-top:4px;">&bull; Output: 3D GTV volume (cm&sup3;), active slices, Turbo heatmap, NIfTI (.nii.gz)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Technology Architecture -->
+    <h3 style="font-size:1.2rem;font-weight:800;color:var(--text-main);margin-bottom:1.25rem;letter-spacing:-0.01em;">
+        Full-Stack System Architecture &amp; Standards
+    </h3>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:1.25rem;margin-bottom:2.5rem;">
+        <div class="card" style="padding:1.25rem;">
+            <strong style="color:var(--primary);font-size:0.95rem;">Frontend Engine</strong>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.4rem;line-height:1.4;">
+                HTML5, Vanilla CSS3 (Slate Navy Clinical Design System), Vanilla JS (ES6+), Multi-Slice Medical Slice Navigator, Tri-Panel Boundary Visualizer.
+            </p>
+        </div>
+        <div class="card" style="padding:1.25rem;">
+            <strong style="color:var(--primary);font-size:0.95rem;">Backend REST Services</strong>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.4rem;line-height:1.4;">
+                Python 3.11, Flask application factory, SQLAlchemy ORM, SQLite relational database, ReportLab clinical PDF engine, multi-part DICOM stream parser.
+            </p>
+        </div>
+        <div class="card" style="padding:1.25rem;">
+            <strong style="color:var(--primary);font-size:0.95rem;">Medical AI &amp; Deep Learning</strong>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.4rem;line-height:1.4;">
+                PyTorch 2.x, TensorFlow 2.x / Keras 3, Segmentation Models PyTorch (smp), SimpleITK, pydicom, OpenCV, Grad-CAM visualizer.
+            </p>
+        </div>
+        <div class="card" style="padding:1.25rem;">
+            <strong style="color:var(--primary);font-size:0.95rem;">Security &amp; Data Integrity</strong>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.4rem;line-height:1.4;">
+                UUID4 collision-free analysis indexing, secure filename sanitization, PBKDF2 password hashing, isolated session contexts, strict CORS policies.
+            </p>
+        </div>
+    </div>
+
+    <!-- Clinical Protocol & Ethics Statement -->
+    <div style="background:#f8fafc;border:1px solid var(--border-color);border-radius:var(--radius-md);padding:1.5rem;">
+        <h4 style="font-size:1rem;font-weight:700;color:var(--text-main);margin-bottom:0.5rem;">
+            Research Protocol &amp; Non-Diagnostic Decision Support
+        </h4>
+        <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;margin:0;">
+            This system strictly separates model validation benchmarks from live individual patient inference. Predictions generated by the system are designed solely for biomedical research, algorithmic evaluation, and assistive clinical decision-support. Under no circumstances should these algorithmic outputs be utilized as an autonomous diagnostic device without independent verification by qualified medical professionals.
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Brain Tumor AI — Multimodal Analysis System">
+    <title>{% block title %}Brain Tumor AI — Multimodal Analysis{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <style>
+        /* ── Public page shell ── */
+        body { background: #f8fafc; margin: 0; }
+
+        .pub-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            height: 60px;
+        }
+        .pub-nav-brand h2 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+        .pub-nav-brand span {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--primary);
+        }
+        .pub-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        .pub-nav-links a {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+        .pub-nav-links a:hover { color: var(--primary); }
+        .pub-nav-links a.active { color: var(--primary); }
+
+        .pub-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .pub-page-header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2.5rem;
+        }
+        .pub-page-header h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        .pub-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem 4rem;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Top navigation bar -->
+    <nav class="pub-nav">
+        <a href="{{ url_for('system.index') }}" class="pub-nav-brand" style="text-decoration:none;">
+            <h2>Brain Tumor AI</h2>
+            <span>Multimodal Analysis</span>
+        </a>
+
+        <div class="pub-nav-links">
+            <a href="{{ url_for('system.about_page') }}" id="nav-about-link">About Us</a>
+            <a href="{{ url_for('system.performance_page') }}" id="nav-perf-link">Model Performance</a>
+        </div>
+
+        <div class="pub-nav-actions">
+            {% if session.get('user_id') %}
+            <a href="{{ url_for('system.new_analysis') }}" class="btn btn-secondary btn-sm">Analysis</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-primary btn-sm">Sign Out</a>
+            {% else %}
+            <a href="{{ url_for('auth.login_page') }}" class="btn btn-secondary btn-sm">Sign In</a>
+            <a href="{{ url_for('auth.register_page') }}" class="btn btn-primary btn-sm">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Page header / breadcrumb -->
+    <div class="pub-page-header">
+        <h1>{% block page_title %}{% endblock %}</h1>
+    </div>
+
+    <!-- Main content -->
+    <div class="pub-content">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+        // Highlight current nav link
+        (function() {
+            var path = window.location.pathname;
+            if (path.startsWith('/about'))       document.getElementById('nav-about-link').classList.add('active');
+            if (path.startsWith('/performance')) document.getElementById('nav-perf-link').classList.add('active');
+        })();
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

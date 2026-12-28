@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}CT Brain Tumor Classification — Multimodal Brain Tumor Analysis System{% endblock %}
+{% block page_title %}CT Brain Tumor Classification{% endblock %}
+
+{% block content %}
+<div class="results-grid">
+    <!-- Left Column: Scan Intake & Image Preview -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Upload CT Brain Scan</h3>
+                    <p class="card-subtitle">Accepts JPG, PNG, or DICOM (.dcm) files for EfficientNet-B0 screening</p>
+                </div>
+                <span class="badge badge-ct">Binary Classification</span>
+            </div>
+
+            <div class="dropzone" id="ct-dropzone">
+                <input type="file" id="ct-file-input" accept=".jpg,.jpeg,.png,.dcm,.dicom">
+                <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 2a7 7 0 0 0 7 7"></path>
+                </svg>
+                <div class="dropzone-title">Drag & drop CT scan here or click to browse</div>
+                <div class="dropzone-desc">Supports standard image formats and DICOM brain series</div>
+            </div>
+
+            <!-- Selected File Metadata -->
+            <div id="ct-preview-info" style="display:none;align-items:center;justify-content:space-between;background:var(--bg-surface);padding:0.85rem 1rem;border-radius:var(--radius-md);margin-top:1rem;border:1px solid var(--border-color);">
+                <div>
+                    <strong id="ct-filename" style="color:var(--text-main);font-size:0.9rem;">ct_scan.png</strong>
+                    <span id="ct-filesize" style="font-size:0.78rem;color:var(--text-subtle);margin-left:8px;">0 KB</span>
+                </div>
+                <button id="run-ct-btn" class="btn btn-primary btn-sm" disabled>Run CT Analysis</button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="ct-progress-container" style="display:none;margin-top:1rem;">
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="ct-progress-fill"></div>
+                </div>
+                <div id="ct-status-text" style="font-size:0.82rem;color:var(--text-muted);text-align:center;">
+                    Analyzing CT scan features...
+                </div>
+            </div>
+        </div>
+
+        <!-- Radiographic Scan Preview Card -->
+        <div class="card" style="text-align:center;padding:1.5rem;background:#0f172a;">
+            <div style="min-height:380px;display:flex;align-items:center;justify-content:center;">
+                <img id="ct-preview-img" src="" alt="CT Scan Preview" style="display:none;max-height:380px;max-width:100%;border-radius:var(--radius-sm);box-shadow:0 4px 20px rgba(0,0,0,0.5);">
+                <div id="ct-dcm-placeholder" style="display:none;flex-direction:column;align-items:center;color:#cbd5e1;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:10px;">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 2a7 7 0 0 0 7 7"></path>
+                    </svg>
+                    <div style="font-weight:600;font-size:0.95rem;">DICOM CT Slice Detected</div>
+                    <div id="ct-dcm-filename" style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">series.dcm</div>
+                </div>
+                <div id="ct-empty-placeholder" style="color:#64748b;font-size:0.88rem;">
+                    Upload a CT scan above to view preview
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Classification Results & Benchmark -->
+    <div>
+        <!-- Inference Results Panel -->
+        <div class="card" id="ct-results-panel" style="display:none;">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Classification Output</h3>
+                    <p class="card-subtitle">EfficientNet-B0 probability distribution</p>
+                </div>
+                <span id="ct-res-badge" class="badge badge-success">Healthy</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
+                <div class="metric-callout">
+                    <div class="metric-callout-title">Model Confidence</div>
+                    <div class="metric-callout-value" id="ct-res-confidence">0.0%</div>
+                </div>
+                <div class="metric-callout">
+                    <div class="metric-callout-title">Inference Time</div>
+                    <div class="metric-callout-value" id="ct-res-time">0.00s</div>
+                </div>
+            </div>
+
+            <!-- Probability Bars -->
+            <div style="background:var(--bg-surface);padding:1.25rem;border-radius:var(--radius-md);border:1px solid var(--border-color);margin-bottom:1.25rem;">
+                <div style="font-weight:700;font-size:0.85rem;color:var(--text-main);margin-bottom:1rem;">Calibrated Class Probabilities</div>
+                
+                <div class="prob-bar-wrapper">
+                    <div class="prob-bar-label">
+                        <span style="color:var(--success);font-weight:600;">Healthy</span>
+                        <span id="ct-prob-healthy-txt" class="mono">0%</span>
+                    </div>
+                    <div class="prob-bar-bg">
+                        <div id="ct-prob-healthy-bar" class="prob-bar-fill-healthy" style="width:0%;"></div>
+                    </div>
+                </div>
+
+                <div class="prob-bar-wrapper" style="margin-bottom:0;">
+                    <div class="prob-bar-label">
+                        <span style="color:var(--danger);font-weight:600;">Tumor</span>
+                        <span id="ct-prob-tumor-txt" class="mono">0%</span>
+                    </div>
+                    <div class="prob-bar-bg">
+                        <div id="ct-prob-tumor-bar" class="prob-bar-fill-tumor" style="width:0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modality-meta">
+                <div class="modality-meta-row">
+                    <span class="meta-label">Analysis ID:</span>
+                    <span class="meta-value mono" id="ct-res-id">--</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Target Architecture:</span>
+                    <span class="meta-value">EfficientNet-B0 (PyTorch)</span>
+                </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:0.75rem;margin-top:1.25rem;">
+                <a id="ct-download-pdf-btn" href="#" class="btn btn-primary" style="width:100%;justify-content:center;display:none;gap:6px;">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Download PDF Report (.pdf)
+                </a>
+                <a id="ct-view-report-btn" href="#" class="btn btn-secondary" style="width:100%;justify-content:center;display:none;">
+                    View Web Report &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Model Benchmark Summary (Clearly Separated) -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Model Test Performance</h3>
+                    <p class="card-subtitle">Evaluation on independent CT Test Dataset</p>
+                </div>
+                <span class="badge badge-neutral">Test Benchmark</span>
+            </div>
+            <p style="font-size:0.8rem;color:var(--text-subtle);margin-bottom:1rem;">
+                Note: 99.57% represents the model's test dataset benchmark accuracy. Individual scans are evaluated with calculated confidence scores.
+            </p>
+            <table class="benchmark-table">
+                <tbody>
+                    <tr>
+                        <td>Test Accuracy</td>
+                        <td class="benchmark-highlight">{{ ct_metrics.test_performance.accuracy }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Precision</td>
+                        <td class="benchmark-highlight">{{ ct_metrics.test_performance.precision }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Recall (Sensitivity)</td>
+                        <td>{{ ct_metrics.test_performance.recall }}%</td>
+                    </tr>
+                    <tr>
+                        <td>F1 Score</td>
+                        <td>{{ ct_metrics.test_performance.f1_score }}%</td>
+                    </tr>
+                    <tr>
+                        <td>ROC-AUC</td>
+                        <td class="benchmark-highlight">{{ ct_metrics.test_performance.roc_auc }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/ct.js') }}"></script>
+{% endblock %}

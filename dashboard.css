@@ -1,0 +1,680 @@
+/* ==========================================================================
+   Dashboard, Modality Hub, Report & Model Performance Component Styles
+   ========================================================================== */
+
+/* Hero Landing Section */
+.hero-section {
+    padding: 3.5rem 2rem;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem;
+    background: var(--primary-subtle);
+    color: var(--primary);
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text-main);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.75rem;
+    line-height: 1.15;
+}
+
+.hero-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    max-width: 720px;
+    margin: 0 auto 2rem auto;
+}
+
+.hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* Modality Cards Grid */
+.modality-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.modality-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.modality-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--primary);
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.modality-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: #cbd5e1;
+}
+
+.modality-card:hover::before {
+    opacity: 1;
+}
+
+.modality-card.mri-card::before { background: #0284c7; }
+.modality-card.ct-card::before { background: #d97706; }
+.modality-card.pet-card::before { background: #7e22ce; }
+
+.modality-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+
+.modality-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.25rem;
+}
+
+.mri-icon { background: #e0f2fe; color: #0284c7; }
+.ct-icon { background: #fef3c7; color: #d97706; }
+.pet-icon { background: #f3e8ff; color: #7e22ce; }
+
+.modality-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.35rem;
+}
+
+.modality-desc {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+}
+
+.modality-meta {
+    background: var(--bg-surface);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border-light);
+}
+
+.modality-meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    margin-bottom: 0.35rem;
+}
+
+.modality-meta-row:last-child {
+    margin-bottom: 0;
+}
+
+.meta-label { color: var(--text-subtle); }
+.meta-value { font-weight: 600; color: var(--text-main); }
+
+/* Statistics KPI Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: var(--transition);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.1;
+}
+
+.stat-label {
+    font-size: 0.82rem;
+    color: var(--text-subtle);
+    font-weight: 500;
+    margin-top: 0.2rem;
+}
+
+/* Pipeline Progress Stepper (PET) */
+.stepper-container {
+    display: flex;
+    justify-content: space-between;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.stepper-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex: 1;
+    position: relative;
+    z-index: 2;
+}
+
+.step-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    color: var(--text-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    transition: var(--transition);
+}
+
+.stepper-step.active .step-circle {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 0 0 3px var(--primary-subtle);
+}
+
+.stepper-step.completed .step-circle {
+    border-color: var(--success);
+    background: var(--success);
+    color: #ffffff;
+}
+
+.step-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-subtle);
+}
+
+.stepper-step.active .step-label {
+    color: var(--primary);
+}
+
+/* Results Workspace Split Layout */
+.results-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 1.75rem;
+}
+
+@media (max-width: 1024px) {
+    .results-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Metric Display Callout Box */
+.metric-callout {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.metric-callout-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.metric-callout-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.metric-callout-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+/* Probability Distribution Bar (CT) */
+.prob-bar-wrapper {
+    margin-bottom: 1rem;
+}
+
+.prob-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.prob-bar-bg {
+    height: 12px;
+    background: var(--border-light);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    display: flex;
+}
+
+.prob-bar-fill-healthy {
+    height: 100%;
+    background: var(--success);
+    transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.prob-bar-fill-tumor {
+    height: 100%;
+    background: var(--danger);
+    transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* PET Multi-Slice Viewer Toolbar */
+.pet-slice-bar {
+    background: #1e293b;
+    color: #ffffff;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #334155;
+    gap: 1rem;
+}
+
+.slice-slider {
+    flex: 1;
+    accent-color: var(--primary);
+}
+
+/* Clinical AI Report Layout */
+.report-paper {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 2.5rem;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.report-header {
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.report-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    background: var(--bg-surface);
+    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+    margin-bottom: 2rem;
+}
+
+.report-section {
+    margin-bottom: 2rem;
+}
+
+.report-section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-main);
+    border-left: 3px solid var(--primary);
+    padding-left: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.report-image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.report-img-card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #0f172a;
+    text-align: center;
+}
+
+.report-img-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+    display: block;
+}
+
+.report-img-card span {
+    display: block;
+    padding: 0.5rem;
+    background: #1e293b;
+    color: #cbd5e1;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Benchmark Comparison Matrix Table */
+.benchmark-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.benchmark-table th, .benchmark-table td {
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border-color);
+    font-size: 0.88rem;
+}
+
+.benchmark-table th {
+    background: var(--bg-surface);
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.benchmark-highlight {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Confusion Matrix Box */
+.cm-table {
+    border-collapse: collapse;
+    margin: 1rem 0;
+}
+
+.cm-table th, .cm-table td {
+    border: 1px solid var(--border-color);
+    padding: 0.75rem 1.25rem;
+    text-align: center;
+}
+
+.cm-cell-match {
+    background: #ecfdf5;
+    color: #059669;
+    font-weight: 700;
+}
+
+.cm-cell-miss {
+    background: #fef2f2;
+    color: #dc2626;
+    font-weight: 700;
+}
+
+/* 7-Stage Pipeline Stepper */
+.stepper-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    margin: 1.5rem 0 1rem 0;
+    padding: 0 0.5rem;
+}
+
+.stepper-container::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 24px;
+    right: 24px;
+    height: 2px;
+    background: var(--border-color);
+    z-index: 1;
+}
+
+.stepper-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    flex: 1;
+}
+
+.step-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+    transition: all 0.3s ease;
+}
+
+.step-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    max-width: 80px;
+    line-height: 1.2;
+}
+
+.stepper-step.completed .step-circle {
+    background: #059669;
+    border-color: #059669;
+    color: #ffffff;
+}
+
+.stepper-step.completed .step-label {
+    color: #059669;
+    font-weight: 600;
+}
+
+.stepper-step.active .step-circle {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.25);
+    animation: step-pulse 1.5s infinite;
+}
+
+.stepper-step.active .step-label {
+    color: #0284c7;
+    font-weight: 700;
+}
+
+@keyframes step-pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(2, 132, 199, 0);
+    }
+}
+
+/* Live PET Processing Card & Visualizer */
+.pet-progress-card {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    margin: 1.25rem 0;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);
+}
+
+.pet-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pet-timer-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0369a1;
+    background: #e0f2fe;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    border: 1px solid #7dd3fc;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pet-progress-track {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 9999px;
+    overflow: hidden;
+    margin-bottom: 0.6rem;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.pet-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #0284c7, #06b6d4, #059669);
+    border-radius: 9999px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 10px rgba(2, 132, 199, 0.5);
+}
+
+.pet-progress-status {
+    font-size: 0.82rem;
+    color: #0284c7;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+
+/* MRI Workspace Specific Styles */
+.mri-mode-pill-group {
+    display: flex;
+    gap: 6px;
+    background: var(--bg-surface);
+    padding: 4px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    margin-bottom: 0.85rem;
+}
+
+.mri-mode-pill {
+    flex: 1;
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-subtle);
+    background: transparent;
+    transition: all 0.2s ease;
+}
+
+.mri-mode-pill:hover {
+    color: var(--text-main);
+    background: var(--bg-subtle);
+}
+
+.mri-mode-pill.active {
+    background: #ffffff;
+    color: var(--primary);
+    border-color: var(--border-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.mri-mode-pill.active svg {
+    color: var(--primary);
+}
+
+.mri-mode-info-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.85rem;
+    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    margin-bottom: 0.85rem;
+    font-size: 0.8rem;
+}

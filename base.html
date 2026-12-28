@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Brain Tumor AI — Multimodal Analysis System for AI-Assisted MRI, CT, and PET Neuro-Imaging">
+    <title>{% block title %}Brain Tumor AI — Multimodal Analysis{% endblock %}</title>
+    
+    <!-- Design System CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar" id="app-sidebar">
+            <div class="sidebar-header">
+                <div class="logo-text">
+                    <h2 style="font-size:1.15rem;font-weight:800;color:var(--text-main);letter-spacing:-0.02em;margin:0;">Brain Tumor AI</h2>
+                    <span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--primary);">Multimodal Analysis</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Navigation</div>
+
+                <a href="{{ url_for('system.new_analysis') }}" class="nav-item" id="nav-analysis">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    <span>New Analysis</span>
+                </a>
+
+                <div class="nav-section-title">Modalities</div>
+                <a href="{{ url_for('system.mri_page') }}" class="nav-item" id="nav-mri">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <circle cx="12" cy="12" r="4"></circle>
+                    </svg>
+                    <span>MRI Analysis</span>
+                </a>
+                <a href="{{ url_for('system.ct_page') }}" class="nav-item" id="nav-ct">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 2a7 7 0 0 0 7 7"></path>
+                    </svg>
+                    <span>CT Analysis</span>
+                </a>
+                <a href="{{ url_for('system.pet_page') }}" class="nav-item" id="nav-pet">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                    <span>PET Analysis</span>
+                </a>
+
+                <div class="nav-section-title">Reports & System</div>
+                <a href="{{ url_for('system.history_page') }}" class="nav-item" id="nav-history">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>Analysis History</span>
+                </a>
+            </nav>
+
+
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Top Navbar -->
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button id="sidebar-toggle-btn" class="btn btn-secondary btn-sm" style="display:none;" aria-label="Toggle Sidebar">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <h1 class="breadcrumb-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                </div>
+                <div class="topbar-right">
+
+
+                    <!-- User Profile / Auth State -->
+                    {% if session.get('user_id') %}
+                    <div class="user-profile-badge" style="display:flex;align-items:center;gap:10px;background:var(--bg-surface);padding:4px 12px 4px 6px;border-radius:9999px;border:1px solid var(--border-color);">
+                        <div class="user-avatar" style="width:28px;height:28px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </div>
+                        <div style="display:flex;flex-direction:column;line-height:1.1;">
+                            <span style="font-size:0.8rem;font-weight:700;color:var(--text-main);">{{ current_user.full_name }}</span>
+                            <span style="font-size:0.68rem;color:var(--text-muted);">@{{ current_user.username }}</span>
+                        </div>
+                        <a href="{{ url_for('auth.logout') }}" class="btn-logout" title="Sign Out" style="margin-left:6px;color:var(--text-muted);display:flex;align-items:center;text-decoration:none;padding:4px;border-radius:4px;">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        </a>
+                    </div>
+
+                    <a href="{{ url_for('system.new_analysis') }}" class="btn btn-primary btn-sm">
+                        <span>+ New Analysis</span>
+                    </a>
+                    {% else %}
+                    <div style="display:flex;align-items:center;gap:0.6rem;">
+                        <a href="{{ url_for('auth.login_page') }}" class="btn btn-secondary btn-sm">Sign In</a>
+                        <a href="{{ url_for('auth.register_page') }}" class="btn btn-primary btn-sm">Register</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </header>
+
+            <!-- Page Body -->
+            <div class="content-body">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/viewer.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

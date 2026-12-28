@@ -1,0 +1,289 @@
+{% extends "base_public.html" %}
+
+{% block title %}Model Performance & Benchmark Validation &mdash; Multimodal Brain Tumor Analysis System{% endblock %}
+{% block page_title %}Model Benchmark & Performance Metrics{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2>Trained AI Model Test Benchmarks</h2>
+    <p style="margin-top:0.35rem;">
+        Empirical evaluation results across the MRI (Classification &amp; BRISC2025 Segmentation), CT (EfficientNet-B0), and PET (nnU-Net 3D Ensemble) modalities.
+    </p>
+</div>
+
+<!-- ==========================================
+     MODEL 1A: MRI BRAIN TUMOR CLASSIFICATION
+     ========================================== -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+                <div class="modality-icon mri-icon">MRI</div>
+                <div>
+                    <h3 class="card-title">{{ mri_metrics.model_name }}</h3>
+                    <p class="card-subtitle">{{ mri_metrics.dataset }} &bull; 4-Class Classification</p>
+                </div>
+            </div>
+        </div>
+        <span class="badge badge-mri">4-Class Classification</span>
+    </div>
+
+    <!-- Configuration & Training Meta -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:1rem;background:var(--bg-surface);padding:1.25rem;border-radius:var(--radius-md);border:1px solid var(--border-color);margin-bottom:1.5rem;">
+        <div>
+            <span class="meta-label">Task Type:</span>
+            <div style="font-weight:700;color:var(--text-main);">4-Class Multiclass</div>
+        </div>
+        <div>
+            <span class="meta-label">Target Classes:</span>
+            <div style="font-weight:700;color:var(--text-main);">Glioma, Meningioma, No Tumor, Pituitary</div>
+        </div>
+        <div>
+            <span class="meta-label">Base Architecture:</span>
+            <div style="font-weight:700;color:var(--text-main);">EfficientNet-B0 (Pretrained)</div>
+        </div>
+        <div>
+            <span class="meta-label">Framework:</span>
+            <div style="font-weight:700;color:var(--primary);">{{ mri_metrics.framework }}</div>
+        </div>
+        <div>
+            <span class="meta-label">Input Resolution:</span>
+            <div style="font-weight:700;color:var(--text-main);">224 x 224 x 3 (RGB)</div>
+        </div>
+        <div>
+            <span class="meta-label">Explainability:</span>
+            <div style="font-weight:700;color:var(--text-main);">Grad-CAM (top_conv)</div>
+        </div>
+    </div>
+
+    <!-- Performance KPI Grid -->
+    <h4 style="margin-bottom:1rem;font-size:1rem;">Reported Independent Test Benchmark:</h4>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:1rem;">
+        <div class="metric-callout" style="border-top:3px solid var(--primary);">
+            <div class="metric-callout-title">Accuracy</div>
+            <div class="metric-callout-value" style="color:var(--primary);">{{ mri_metrics.test_performance.accuracy }}%</div>
+        </div>
+        <div class="metric-callout" style="border-top:3px solid var(--primary);">
+            <div class="metric-callout-title">Precision</div>
+            <div class="metric-callout-value" style="color:var(--primary);">{{ mri_metrics.test_performance.precision }}%</div>
+        </div>
+        <div class="metric-callout">
+            <div class="metric-callout-title">Recall (Sensitivity)</div>
+            <div class="metric-callout-value">{{ mri_metrics.test_performance.recall }}%</div>
+        </div>
+        <div class="metric-callout">
+            <div class="metric-callout-title">F1 Score</div>
+            <div class="metric-callout-value">{{ mri_metrics.test_performance.f1_score }}%</div>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================
+     MODEL 1B: MRI 4-CLASS BRAIN TUMOR SEGMENTATION (ResNet34 U-Net)
+     ========================================== -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+                <div class="modality-icon mri-icon" style="background:#059669;color:#fff;">SEG</div>
+                <div>
+                    <h3 class="card-title">{{ mri_seg_metrics.model_name }}</h3>
+                    <p class="card-subtitle">4-Class Semantic Boundary Localization (Glioma, Meningioma, Pituitary, Background)</p>
+                </div>
+            </div>
+        </div>
+        <span class="badge badge-success">4-Class U-Net Benchmark</span>
+    </div>
+
+    <!-- Evaluation Disclaimer -->
+    <div style="padding:10px 14px;background:rgba(245,158,11,0.08);border-left:3px solid #f59e0b;border-radius:4px;margin-bottom:1.25rem;font-size:0.8rem;color:#f59e0b;">
+        <strong>Evaluation Note:</strong> {{ mri_seg_metrics.evaluation_note }}
+    </div>
+
+    <!-- Configuration & Training Meta -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:1rem;background:var(--bg-surface);padding:1.25rem;border-radius:var(--radius-md);border:1px solid var(--border-color);margin-bottom:1.5rem;">
+        <div>
+            <span class="meta-label">Task Type:</span>
+            <div style="font-weight:700;color:var(--text-main);">4-Class Semantic Segmentation</div>
+        </div>
+        <div>
+            <span class="meta-label">Neural Architecture:</span>
+            <div style="font-weight:700;color:var(--text-main);">U-Net with ResNet-34 Encoder</div>
+        </div>
+        <div>
+            <span class="meta-label">Class Mapping:</span>
+            <div style="font-weight:700;color:var(--text-main);font-size:0.8rem;">0: BG &bull; 1: Glioma &bull; 2: Meningioma &bull; 3: Pituitary</div>
+        </div>
+        <div>
+            <span class="meta-label">Framework:</span>
+            <div style="font-weight:700;color:var(--success);">PyTorch / SMP</div>
+        </div>
+        <div>
+            <span class="meta-label">Input Resolution:</span>
+            <div style="font-weight:700;color:var(--text-main);">256 x 256 x 3 (ImageNet Norm)</div>
+        </div>
+        <div>
+            <span class="meta-label">Model Checkpoint:</span>
+            <div style="font-weight:700;color:var(--text-main);font-family:monospace;font-size:0.8rem;">models/mri/mri_4class_segmentation.pth</div>
+        </div>
+    </div>
+
+    <!-- Performance KPI Grid -->
+    <h4 style="margin-bottom:1rem;font-size:1rem;">Trained Model Test Performance:</h4>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:1rem;">
+        <div class="metric-callout" style="border-top:3px solid var(--success);">
+            <div class="metric-callout-title">Pixel Accuracy</div>
+            <div class="metric-callout-value" style="color:var(--success);">{{ mri_seg_metrics.test_performance.accuracy }}%</div>
+        </div>
+        <div class="metric-callout" style="border-top:3px solid var(--success);">
+            <div class="metric-callout-title">Precision</div>
+            <div class="metric-callout-value" style="color:var(--success);">{{ mri_seg_metrics.test_performance.precision }}%</div>
+        </div>
+        <div class="metric-callout">
+            <div class="metric-callout-title">Recall (Sensitivity)</div>
+            <div class="metric-callout-value">{{ mri_seg_metrics.test_performance.recall }}%</div>
+        </div>
+        <div class="metric-callout">
+            <div class="metric-callout-title">F1 Score</div>
+            <div class="metric-callout-value">{{ mri_seg_metrics.test_performance.f1_score }}%</div>
+        </div>
+        <div class="metric-callout">
+            <div class="metric-callout-title">Test Loss</div>
+            <div class="metric-callout-value">{{ mri_seg_metrics.test_performance.test_loss }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================
+     MODEL 2: CT BRAIN TUMOR CLASSIFICATION
+     ========================================== -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+                <div class="modality-icon ct-icon">CT</div>
+                <div>
+                    <h3 class="card-title">{{ ct_metrics.model_name }}</h3>
+                    <p class="card-subtitle">Binary Brain Tumor Screening (0 = Healthy, 1 = Tumor)</p>
+                </div>
+            </div>
+        </div>
+        <span class="badge badge-ct">ImageNet Pretrained + Fine-Tuned</span>
+    </div>
+
+    <!-- Final Test Performance Grid -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:1rem;margin-bottom:1.5rem;">
+        <div class="metric-callout" style="border-top:3px solid var(--warning);">
+            <div class="metric-callout-title">Test Accuracy</div>
+            <div class="metric-callout-value" style="color:var(--warning);">{{ ct_metrics.test_performance.accuracy }}%</div>
+        </div>
+        <div class="metric-callout" style="border-top:3px solid var(--warning);">
+            <div class="metric-callout-title">ROC-AUC</div>
+            <div class="metric-callout-value" style="color:var(--warning);">{{ ct_metrics.test_performance.roc_auc }}</div>
+        </div>
+        <div class="metric-callout">
+            <div class="metric-callout-title">Precision</div>
+            <div class="metric-callout-value">{{ ct_metrics.test_performance.precision }}%</div>
+        </div>
+        <div class="metric-callout">
+            <div class="metric-callout-title">Recall</div>
+            <div class="metric-callout-value">{{ ct_metrics.test_performance.recall }}%</div>
+        </div>
+        <div class="metric-callout">
+            <div class="metric-callout-title">F1 Score</div>
+            <div class="metric-callout-value">{{ ct_metrics.test_performance.f1_score }}%</div>
+        </div>
+    </div>
+
+    <!-- Confusion Matrix Display -->
+    <h4 style="margin-bottom:0.75rem;font-size:1rem;">Empirical Confusion Matrix (CT Test Dataset):</h4>
+    <div style="overflow-x:auto;">
+        <table class="cm-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="background:var(--bg-surface);">Actual Class</th>
+                    <th colspan="2" style="background:var(--bg-surface);">Predicted Class</th>
+                </tr>
+                <tr>
+                    <th>Healthy (0)</th>
+                    <th>Tumor (1)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th>Healthy (0)</th>
+                    <td class="cm-cell-match">245 (TN)</td>
+                    <td class="cm-cell-miss">1 (FP)</td>
+                </tr>
+                <tr>
+                    <th>Tumor (1)</th>
+                    <td class="cm-cell-miss">1 (FN)</td>
+                    <td class="cm-cell-match">216 (TP)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ==========================================
+     MODEL 3: PET BRAIN TUMOR UPTAKE SEGMENTATION
+     ========================================== -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+                <div class="modality-icon pet-icon">PET</div>
+                <div>
+                    <h3 class="card-title">{{ pet_metrics.model_name }}</h3>
+                    <p class="card-subtitle">3D Gross Tumor Volume (GTV) Uptake Segmentation (PT Modality)</p>
+                </div>
+            </div>
+        </div>
+        <span class="badge badge-pet">nnU-Net v2 3D FullRes</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:1rem;background:var(--bg-surface);padding:1.25rem;border-radius:var(--radius-md);border:1px solid var(--border-color);margin-bottom:1.5rem;">
+        <div>
+            <span class="meta-label">Framework:</span>
+            <div style="font-weight:700;color:var(--text-main);">nnU-Net v2 (PyTorch)</div>
+        </div>
+        <div>
+            <span class="meta-label">Architecture:</span>
+            <div style="font-weight:700;color:var(--text-main);">3D Full Resolution PlainConvUNet</div>
+        </div>
+        <div>
+            <span class="meta-label">Training Cases:</span>
+            <div style="font-weight:700;color:var(--text-main);">{{ pet_metrics.training_cases }} Patient Studies</div>
+        </div>
+        <div>
+            <span class="meta-label">Validation Method:</span>
+            <div style="font-weight:700;color:var(--primary);">5-Fold Cross-Validation</div>
+        </div>
+        <div>
+            <span class="meta-label">Patch Size:</span>
+            <div style="font-weight:700;color:var(--text-main);">{{ pet_metrics.patch_size }}</div>
+        </div>
+        <div>
+            <span class="meta-label">Target Spacing:</span>
+            <div style="font-weight:700;color:var(--text-main);">{{ pet_metrics.target_spacing }}</div>
+        </div>
+    </div>
+
+    <!-- PET Benchmark Metric Callout -->
+    <h4 style="margin-bottom:1rem;font-size:1rem;">Empirical Cross-Validation Performance:</h4>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:1rem;">
+        <div class="metric-callout" style="border-top:3px solid var(--pet-accent);">
+            <div class="metric-callout-title">5-Fold Mean Dice Score</div>
+            <div class="metric-callout-value" style="color:var(--pet-accent);font-size:1.6rem;">{{ pet_metrics.test_performance.mean_dice }}%</div>
+        </div>
+        <div class="metric-callout">
+            <div class="metric-callout-title">Ensemble Folds</div>
+            <div class="metric-callout-value">5 Models (Folds 0-4)</div>
+        </div>
+        <div class="metric-callout">
+            <div class="metric-callout-title">Target Class</div>
+            <div class="metric-callout-value">GTV (Gross Tumor Volume)</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

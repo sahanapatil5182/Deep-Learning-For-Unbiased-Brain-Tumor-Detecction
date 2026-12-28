@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Account — Brain Tumor AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            padding: 1.5rem;
+        }
+        .auth-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 480px;
+            padding: 2.25rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 1.75rem;
+        }
+        .auth-header h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+            margin-bottom: 0.25rem;
+        }
+        .auth-header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.35rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            color: var(--text-main);
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--primary);margin-bottom:0.25rem;">
+                    Multimodal Brain Tumor Analysis System
+                </div>
+                <h1>Create Account</h1>
+                <p>Register to manage Brain Tumor-imaging analyses & reports</p>
+            </div>
+
+            <div id="auth-alert" style="display:none;padding:0.75rem 1rem;border-radius:var(--radius-md);font-size:0.85rem;margin-bottom:1.25rem;"></div>
+
+            <form id="register-form">
+                <div class="form-group">
+                    <label class="form-label" for="full_name">Full Name & Title</label>
+                    <input type="text" id="full_name" class="form-input" placeholder="e.g Dr. Yogesh" required autofocus>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="username">Username</label>
+                        <input type="text" id="username" class="form-input" placeholder="e.g. Yogesh" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email Address</label>
+                        <input type="email" id="email" class="form-input" placeholder="mbyogesh07@gmail.com" required>
+                    </div>
+                </div>
+
+
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password (minimum 6 characters)</label>
+                    <input type="password" id="password" class="form-input" placeholder="••••••••" minlength="6" required>
+                </div>
+
+                <button type="submit" id="register-btn" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.75rem;font-size:0.95rem;margin-top:0.75rem;">
+                    Register
+                </button>
+            </form>
+
+            <div style="text-align:center;margin-top:1.5rem;font-size:0.85rem;color:var(--text-muted);">
+                Already have an account? <a href="{{ url_for('auth.login_page') }}" style="color:var(--primary);font-weight:600;text-decoration:none;">Sign In</a>
+            </div>
+            <div style="text-align:center;margin-top:0.75rem;font-size:0.8rem;">
+                <a href="{{ url_for('system.index') }}" style="color:var(--text-subtle);text-decoration:none;">&larr; Back to Landing Page</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('register-btn');
+            const alertEl = document.getElementById('auth-alert');
+            const full_name = document.getElementById('full_name').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const role = '';
+            const institution = '';
+            const password = document.getElementById('password').value;
+
+            btn.disabled = true;
+            btn.textContent = 'Creating Account...';
+            alertEl.style.display = 'none';
+
+            let redirectTo = null;
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ full_name, username, email, role, institution, password })
+                });
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    const code = data.error_code || '';
+                    const msg  = data.error || 'Registration failed.';
+                    showError(msg, code);
+                    return;
+                }
+
+                // Registration succeeded — show success toast and redirect
+                alertEl.style.display = 'block';
+                alertEl.style.background = '#f0fdf4';
+                alertEl.style.color = '#16a34a';
+                alertEl.style.border = '1px solid #bbf7d0';
+                alertEl.textContent = 'Account created successfully! Redirecting to sign in...';
+                
+                setTimeout(() => {
+                    window.location.href = data.redirect_url || '/login';
+                }, 900);
+
+                redirectTo = null; // Handled above
+
+            } catch (err) {
+                showError('Network error: ' + err.message, '');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Register';
+            }
+
+            // Redirect OUTSIDE try/catch — cannot be accidentally caught
+            if (redirectTo) {
+                window.location.href = redirectTo;
+            }
+        });
+
+        function showError(message, code) {
+            const alertEl = document.getElementById('auth-alert');
+            alertEl.style.display = 'block';
+            alertEl.style.background = '#fef2f2';
+            alertEl.style.color = '#b91c1c';
+            alertEl.style.border = '1px solid #fecaca';
+            alertEl.style.lineHeight = '1.5';
+
+            const isConflict = (code === 'USERNAME_EXISTS' || code === 'EMAIL_EXISTS');
+            if (isConflict) {
+                alertEl.innerHTML =
+                    message +
+                    ' <a href="/login" style="color:#b91c1c;font-weight:700;text-decoration:underline;">Sign In instead</a>';
+            } else {
+                alertEl.textContent = message;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}PET Brain Tumor Uptake Segmentation — Multimodal Brain Tumor Analysis System{% endblock %}
+{% block page_title %}PET Uptake 3D Segmentation{% endblock %}
+
+{% block content %}
+<div class="results-grid">
+    <!-- Left Column: PET Upload & Multi-Slice Radiographic Navigator -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Upload PET DICOM Series</h3>
+                    <p class="card-subtitle">Upload complete PET DICOM series for 3D GTV uptake analysis (.zip archive or multiple .dcm/.ima files)</p>
+                </div>
+                <span class="badge badge-pet">3D nnU-Net Modality</span>
+            </div>
+
+            <div class="dropzone" id="pet-dropzone">
+                <input type="file" id="pet-file-input" accept=".zip,.dcm,.dicom,.ima" multiple>
+                <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+                <div class="dropzone-title">Upload the complete PET DICOM series for analysis</div>
+                <div class="dropzone-desc">Drag & drop a ZIP archive of PET slices or select multiple .IMA/.dcm slice files</div>
+            </div>
+
+            <!-- Pre-validation info -->
+            <div id="pet-validation-box" style="display:none;margin-top:1rem;"></div>
+
+            <!-- Selected File Metadata -->
+            <div id="pet-preview-info" style="display:none;align-items:center;justify-content:space-between;background:var(--bg-surface);padding:0.85rem 1rem;border-radius:var(--radius-md);margin-top:1rem;border:1px solid var(--border-color);">
+                <div>
+                    <strong id="pet-filename" style="color:var(--text-main);font-size:0.9rem;">pet_series.zip</strong>
+                    <span id="pet-filesize" style="font-size:0.78rem;color:var(--text-subtle);margin-left:8px;">0 KB</span>
+                </div>
+                <button id="run-pet-btn" class="btn btn-primary btn-sm" disabled>Run 5-Fold PET Analysis</button>
+            </div>            <!-- Live Processing Visualizer & Progress Bar -->
+            <div id="pet-progress-box" class="pet-progress-card" style="display:none;">
+                <div class="pet-progress-header">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="spinner" style="width:16px;height:16px;border-width:2px;"></span>
+                        <strong style="font-size:0.9rem;color:var(--text-main);">Processing 3D Volumetric Segmentation</strong>
+                    </div>
+                    <div class="pet-timer-badge" id="pet-timer-display">
+                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;margin-right:2px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <span id="pet-time-remaining">Estimating time...</span> &bull; Elapsed: <span id="pet-time-elapsed">0s</span>
+                    </div>
+                </div>
+                
+                <!-- Animated Progress Bar -->
+                <div class="pet-progress-track">
+                    <div class="pet-progress-bar" id="pet-progress-bar-fill" style="width: 0%;"></div>
+                </div>
+                
+                <div class="pet-progress-status" id="pet-progress-status-text">
+                    Stage 1/7: Reading DICOM slice headers & spatial coordinates...
+                </div>
+            </div>
+
+            <!-- 7-Stage Pipeline Stepper -->
+            <div class="stepper-container" id="pet-stepper" style="display:none;">
+                <div class="stepper-step" id="pstep-1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Reading PET Data</div>
+                </div>
+                <div class="stepper-step" id="pstep-2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Validating DICOM</div>
+                </div>
+                <div class="stepper-step" id="pstep-3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Building 3D Volume</div>
+                </div>
+                <div class="stepper-step" id="pstep-4">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Preprocessing</div>
+                </div>
+                <div class="stepper-step" id="pstep-5">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">5-Fold Ensemble</div>
+                </div>
+                <div class="stepper-step" id="pstep-6">
+                    <div class="step-circle">6</div>
+                    <div class="step-label">GTV Segmentation</div>
+                </div>
+                <div class="stepper-step" id="pstep-7">
+                    <div class="step-circle">7</div>
+                    <div class="step-label">3D Visualization</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Multi-Slice Interactive Medical Viewer -->
+        <div class="card" style="padding:1rem;">
+            <div class="card-header" style="margin-bottom:0.75rem;">
+                <div>
+                    <h3 class="card-title" style="font-size:1rem;">3D PET Volumetric Slice Navigator</h3>
+                    <p class="card-subtitle">Axial navigation across metabolic uptake slices (Turbo Heatmap, High-Contrast Overlay, Binary Mask, Raw Scan)</p>
+                </div>
+                <span id="pet-slice-counter" class="badge badge-neutral" style="font-weight:700;">Slice -- / --</span>
+            </div>
+            
+            <div id="pet-viewer-container"></div>
+
+            <!-- Slice Navigation Bar -->
+            <div class="pet-slice-bar" id="pet-slice-nav-bar" style="display:none;">
+                <button type="button" id="pet-prev-slice" class="viewer-btn">&larr; Prev Slice</button>
+                <input type="range" id="pet-slice-slider" class="slice-slider" min="0" max="0" value="0">
+                <button type="button" id="pet-next-slice" class="viewer-btn">Next Slice &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: PET Analysis Findings & Benchmark -->
+    <div>
+        <!-- Results Panel -->
+        <div class="card" id="pet-results-panel" style="display:none;">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">PET Analysis Results</h3>
+                    <p class="card-subtitle">3D Gross Tumor Volume (GTV) Evaluation</p>
+                </div>
+                <span id="pet-res-badge" class="badge badge-pet">GTV Evaluated</span>
+            </div>
+
+            <!-- Primary KPI Callouts -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
+                <div class="metric-callout" style="border-top:3px solid var(--primary);">
+                    <div class="metric-callout-title">GTV Detected</div>
+                    <div class="metric-callout-value" id="pet-gtv-detected-stat" style="font-size:1.3rem;">--</div>
+                </div>
+                <div class="metric-callout" style="border-top:3px solid var(--primary);">
+                    <div class="metric-callout-title">GTV Volume</div>
+                    <div class="metric-callout-value" id="pet-volume-stat" style="color:var(--primary);">0.00 cm³</div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
+                <div class="metric-callout">
+                    <div class="metric-callout-title">Tumor Voxels</div>
+                    <div class="metric-callout-value" id="pet-voxels-stat">0</div>
+                </div>
+                <div class="metric-callout">
+                    <div class="metric-callout-title">Inference Time</div>
+                    <div class="metric-callout-value" id="pet-res-time">0.00s</div>
+                </div>
+            </div>
+
+            <!-- Detailed Patient Metadata -->
+            <div class="modality-meta">
+                <div class="modality-meta-row">
+                    <span class="meta-label">Analysis ID:</span>
+                    <span class="meta-value mono" id="pet-res-id">--</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Model Architecture:</span>
+                    <span class="meta-value">nnU-Net v2 (3D Full Resolution)</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Active Slices:</span>
+                    <span class="meta-value" id="pet-slice-range-stat">N/A</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Volume Matrix:</span>
+                    <span class="meta-value" id="pet-dim-stat">--</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Voxel Spacing:</span>
+                    <span class="meta-value" id="pet-spacing-stat">--</span>
+                </div>
+            </div>
+
+            <!-- Export Actions: PDF, NIfTI, and Web Report -->
+            <div style="display:flex;flex-direction:column;gap:0.75rem;margin-top:1.25rem;">
+                <a id="pet-download-pdf-btn" href="#" class="btn btn-primary" style="width:100%;justify-content:center;gap:8px;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Download PDF Report (.pdf)
+                </a>
+                <a id="pet-download-nii-btn" href="#" class="btn btn-secondary" style="width:100%;justify-content:center;gap:8px;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Download 3D NIfTI Mask (.nii.gz)
+                </a>
+                <a id="pet-view-report-btn" href="#" class="btn btn-secondary" style="width:100%;justify-content:center;">
+                    View Web Report &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- PET Segmentation Classes Guide Card -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">PET Segmentation Classes</h3>
+                    <p class="card-subtitle">Target Structures & Uptake Quantification</p>
+                </div>
+                <span class="badge badge-primary">2 Classes</span>
+            </div>
+            
+            <div style="border-left: 4px solid #94a3b8; background: #f8fafc; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 0.75rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem;">
+                    <strong style="color:var(--text-main);font-size:0.88rem;">Class 0: Background / Healthy Brain</strong>
+                    <span class="badge badge-neutral" style="font-size:0.75rem;">Label 0</span>
+                </div>
+                <p style="font-size:0.8rem;color:var(--text-muted);margin:0;line-height:1.35;">
+                    Healthy brain parenchyma, white/gray matter, CSF, and surrounding tissue exhibiting baseline physiological radiotracer uptake without hypermetabolism.
+                </p>
+            </div>
+
+            <div style="border-left: 4px solid #ef4444; background: #fef2f2; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem;">
+                    <strong style="color:#b91c1c;font-size:0.88rem;">Class 1: GTV (Gross Tumor Volume)</strong>
+                    <span class="badge badge-danger" style="font-size:0.75rem;background:#fee2e2;color:#b91c1c;">Label 1</span>
+                </div>
+                <p style="font-size:0.8rem;color:#7f1d1d;margin:0;line-height:1.35;">
+                    Pathological, hypermetabolic amino-acid radiotracer uptake defining the active tumor core and infiltrating neoplastic margins (elevated Tumor-to-Brain SUV ratio).
+                </p>
+            </div>
+
+            <div class="metric-callout" style="font-size:0.8rem;line-height:1.4;">
+                <strong>Clinical Significance:</strong> In stereotactic radiotherapy planning and neuro-oncology, PET Gross Tumor Volume (GTV) delineation distinguishes active, viable tumor infiltration from non-neoplastic peri-tumoral edema and post-treatment radiation necrosis.
+            </div>
+        </div>
+
+        <!-- Model Benchmark Card -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">PET Model Benchmark</h3>
+                    <p class="card-subtitle">Empirical 5-Fold Cross-Validation Metrics</p>
+                </div>
+                <span class="badge badge-pet">nnU-Net v2</span>
+            </div>
+            
+            <table class="benchmark-table">
+                <tbody>
+                    <tr>
+                        <td>Architecture</td>
+                        <td>3D Full Resolution PlainConvUNet</td>
+                    </tr>
+                    <tr>
+                        <td>Task</td>
+                        <td>Gross Tumor Volume (GTV) Segmentation</td>
+                    </tr>
+                    <tr>
+                        <td>Training Cohort</td>
+                        <td>292 Patient Studies</td>
+                    </tr>
+                    <tr>
+                        <td>Evaluation Method</td>
+                        <td>5-Fold Cross-Validation Ensemble</td>
+                    </tr>
+                    <tr>
+                        <td>5-Fold Mean Dice Score</td>
+                        <td class="benchmark-highlight" style="font-size:1.1rem;color:var(--primary);">69.62%</td>
+                    </tr>
+                    <tr>
+                        <td>Patch Size</td>
+                        <td>96 x 128 x 128</td>
+                    </tr>
+                    <tr>
+                        <td>Target Spacing</td>
+                        <td>2.0 x 2.0 x 2.0 mm</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/pet.js') }}"></script>
+{% endblock %}

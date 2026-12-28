@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}New Analysis — Multimodal Brain Tumor Analysis System{% endblock %}
+{% block page_title %}Select Modality for Analysis{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; text-align: center;">
+    <h2>Initiate Multimodal Brain Imaging Analysis</h2>
+    <p style="max-width: 650px; margin: 0.5rem auto 0 auto;">
+        Select the appropriate medical imaging modality to launch the dedicated AI segmentation, classification, or 3D volume reconstruction pipeline.
+    </p>
+</div>
+
+<div class="modality-grid">
+    <!-- MRI Card -->
+    <div class="modality-card mri-card">
+        <div>
+            <div class="modality-header">
+                <div class="modality-icon mri-icon">MRI</div>
+                <span class="badge badge-mri">Classification (4-Class)</span>
+            </div>
+            <h3 class="modality-title">MRI Brain Tumor Classification</h3>
+            <p class="modality-desc">
+                Predict brain tumor types (Glioma, Meningioma, Pituitary) on 224x224 MRI slices using EfficientNet-B0.
+            </p>
+            <div class="modality-meta">
+                <div class="modality-meta-row">
+                    <span class="meta-label">Supported Files:</span>
+                    <span class="meta-value">JPG, JPEG, PNG</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Output Classes:</span>
+                    <span class="meta-value">4 Classes (Probabilities)</span>
+                </div>
+            </div>
+        </div>
+        <a href="{{ url_for('system.mri_page') }}" class="btn btn-primary" style="width:100%;">Proceed to MRI Analysis →</a>
+    </div>
+
+    <!-- CT Card -->
+    <div class="modality-card ct-card">
+        <div>
+            <div class="modality-header">
+                <div class="modality-icon ct-icon">CT</div>
+                <span class="badge badge-ct">Classification</span>
+            </div>
+            <h3 class="modality-title">CT Brain Tumor Classification</h3>
+            <p class="modality-desc">
+                High-accuracy cranial screening for intracranial mass detection with probability distributions.
+            </p>
+            <div class="modality-meta">
+                <div class="modality-meta-row">
+                    <span class="meta-label">Supported Files:</span>
+                    <span class="meta-value">JPG, PNG, DICOM (.dcm)</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Output Classes:</span>
+                    <span class="meta-value">Healthy vs Tumor</span>
+                </div>
+            </div>
+        </div>
+        <a href="{{ url_for('system.ct_page') }}" class="btn btn-primary" style="width:100%;">Proceed to CT Analysis →</a>
+    </div>
+
+    <!-- PET Card -->
+    <div class="modality-card pet-card">
+        <div>
+            <div class="modality-header">
+                <div class="modality-icon pet-icon">PET</div>
+                <span class="badge badge-pet">3D Volume</span>
+            </div>
+            <h3 class="modality-title">PET Uptake Segmentation</h3>
+            <p class="modality-desc">
+                Reconstruct 3D PET volumes across patient studies for multi-slice metabolic uptake visualization.
+            </p>
+            <div class="modality-meta">
+                <div class="modality-meta-row">
+                    <span class="meta-label">Supported Files:</span>
+                    <span class="meta-value">DICOM Series / ZIP</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Viewer Type:</span>
+                    <span class="meta-value">3D Slice Navigator</span>
+                </div>
+            </div>
+        </div>
+        <a href="{{ url_for('system.pet_page') }}" class="btn btn-primary" style="width:100%;">Proceed to PET Analysis →</a>
+    </div>
+</div>
+{% endblock %}

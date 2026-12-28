@@ -1,0 +1,431 @@
+﻿{% extends "base.html" %}
+
+{% block title %}MRI Brain Tumor Analysis &mdash; Multimodal Brain Tumor Analysis System{% endblock %}
+{% block page_title %}MRI Brain Tumor Analysis{% endblock %}
+
+{% block content %}
+<div class="results-grid">
+    <!-- Left Column: Scan Intake & Radiographic Preview -->
+    <div>
+        <!-- Upload & Configuration Card -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Upload MRI Brain Scan</h3>
+                    <p class="card-subtitle">Accepts JPG, PNG, or DICOM axial slices for Staging or Segmentation</p>
+                </div>
+                <span class="badge badge-mri">Dual Engine</span>
+            </div>
+
+            <!-- Compact Segmented Mode Selector -->
+            <div class="mri-mode-pill-group">
+                <button type="button" id="btn-mode-classification" class="mri-mode-pill active">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>4-Class Staging</span>
+                </button>
+                <button type="button" id="btn-mode-segmentation" class="mri-mode-pill">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 3a9 9 0 0 1 9 9"></path>
+                    </svg>
+                    <span>Tumor Segmentation</span>
+                </button>
+            </div>
+            <input type="hidden" id="mri-analysis-type" name="analysis_type" value="classification">
+
+            <!-- Compact Mode Description Strip -->
+            <div id="mri-mode-banner" class="mri-mode-info-banner">
+                <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%;">
+                    <strong id="mri-mode-title" style="color:var(--primary);margin-right:4px;">4-Class Classification:</strong>
+                    <span id="mri-mode-desc" style="color:var(--text-subtle);">Glioma, Meningioma, Pituitary, Normal + Grad-CAM</span>
+                </div>
+                <span id="mri-mode-badge" class="badge badge-mri" style="font-size:0.68rem;padding:2px 8px;">EfficientNet-B0</span>
+            </div>
+
+            <!-- Drag & Drop Upload Zone (Proportional to CT/PET) -->
+            <div class="dropzone" id="mri-dropzone" style="padding:1.5rem 1rem;">
+                <input type="file" id="mri-file-input" accept=".jpg,.jpeg,.png">
+                <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:38px;height:38px;margin-bottom:0.5rem;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 2a7 7 0 0 0 7 7"></path>
+                </svg>
+                <div class="dropzone-title" style="font-size:0.95rem;">Drag &amp; drop MRI scan here or click to browse</div>
+                <div class="dropzone-desc" style="font-size:0.8rem;margin-bottom:0;">Supports JPG, PNG high-resolution axial brain scans</div>
+            </div>
+
+            <!-- Selected File Metadata & Action Button (Inline bar matching CT/PET) -->
+            <div id="mri-preview-info" style="display:none;align-items:center;justify-content:space-between;background:var(--bg-surface);padding:0.75rem 1rem;border-radius:var(--radius-md);margin-top:0.85rem;border:1px solid var(--border-color);">
+                <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%;">
+                    <strong id="mri-filename" style="color:var(--text-main);font-size:0.88rem;">mri_scan.png</strong>
+                    <span id="mri-filesize" style="font-size:0.75rem;color:var(--text-subtle);margin-left:6px;">0 KB</span>
+                </div>
+                <button id="run-mri-btn" class="btn btn-primary btn-sm" disabled style="display:inline-flex;align-items:center;gap:6px;">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <span id="run-mri-btn-text">Run MRI Analysis</span>
+                </button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="mri-progress-container" style="display:none;margin-top:0.85rem;">
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="mri-progress-fill" style="width:0%;"></div>
+                </div>
+                <div id="mri-status-text" style="font-size:0.8rem;color:var(--text-muted);text-align:center;margin-top:4px;">
+                    Analyzing MRI scan features...
+                </div>
+            </div>
+        </div>
+
+        <!-- Radiographic Scan Preview Card (Matches dark canvas in CT/PET) -->
+        <div class="card" style="text-align:center;padding:1.25rem;background:#0f172a;">
+            <!-- Initial Single Preview View -->
+            <div id="mri-single-view">
+                <div style="min-height:360px;display:flex;align-items:center;justify-content:center;">
+                    <img id="mri-preview-img" src="" alt="MRI Scan Preview" style="display:none;max-height:360px;max-width:100%;border-radius:var(--radius-sm);box-shadow:0 4px 20px rgba(0,0,0,0.5);">
+                    <div id="mri-empty-placeholder" style="color:#64748b;font-size:0.88rem;">
+                        Upload an MRI scan above to view preview
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dual View: Classification & Grad-CAM -->
+            <div id="mri-dual-view" style="display:none;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;padding-bottom:0.5rem;border-bottom:1px solid rgba(255,255,255,0.08);">
+                    <div style="text-align:left;">
+                        <div style="font-size:0.85rem;font-weight:700;color:#f8fafc;">Dual Radiographic View</div>
+                        <div style="font-size:0.72rem;color:#94a3b8;">Original slice side-by-side with Grad-CAM activation heatmap</div>
+                    </div>
+                    <span class="badge badge-mri" style="font-size:0.68rem;padding:2px 8px;">Grad-CAM</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                    <div>
+                        <div style="font-size:0.7rem;font-weight:700;color:#94a3b8;margin-bottom:5px;letter-spacing:0.04em;">ORIGINAL MRI SCAN</div>
+                        <div style="background:#020617;border-radius:var(--radius-sm);padding:6px;display:flex;align-items:center;justify-content:center;min-height:220px;">
+                            <img id="mri-res-original-img" src="" alt="Original MRI" style="max-height:220px;max-width:100%;border-radius:4px;">
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:0.7rem;font-weight:700;color:#38bdf8;margin-bottom:5px;letter-spacing:0.04em;">GRAD-CAM HEATMAP</div>
+                        <div style="background:#020617;border-radius:var(--radius-sm);padding:6px;display:flex;align-items:center;justify-content:center;min-height:220px;">
+                            <img id="mri-res-gradcam-img" src="" alt="Grad-CAM Overlay" style="max-height:220px;max-width:100%;border-radius:4px;">
+                        </div>
+                    </div>
+                </div>
+                <p style="font-size:0.74rem;color:#64748b;margin-top:0.75rem;margin-bottom:0;text-align:center;">
+                    Grad-CAM highlights regional convolutional activations influencing the predicted subtype.
+                </p>
+            </div>
+
+            <!-- Tri-View: Segmentation Mode (Original, Binary Mask, Contour Overlay) -->
+            <div id="mri-tri-view" style="display:none;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                    <div>
+                        <div style="font-weight:700;font-size:0.85rem;color:var(--text-main);">4-Class Segmentation Views</div>
+                        <div style="font-size:0.72rem;color:#94a3b8;">Original scan, 4-class multi-color mask, and 40% translucent boundary overlay</div>
+                    </div>
+                    <span class="badge badge-mri" style="font-size:0.68rem;padding:2px 8px;">4-Class ResNet34 U-Net</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;">
+                    <div>
+                        <div style="font-size:0.68rem;font-weight:700;color:#94a3b8;margin-bottom:4px;">1. ORIGINAL</div>
+                        <div style="background:#020617;border-radius:var(--radius-sm);padding:4px;display:flex;align-items:center;justify-content:center;min-height:160px;">
+                            <img id="mri-seg-original-img" src="" alt="Original" style="max-height:160px;max-width:100%;border-radius:4px;">
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:0.68rem;font-weight:700;color:#94a3b8;margin-bottom:4px;">2. 4-CLASS MASK</div>
+                        <div style="background:#020617;border-radius:var(--radius-sm);padding:4px;display:flex;align-items:center;justify-content:center;min-height:160px;">
+                            <img id="mri-seg-mask-img" src="" alt="Mask" style="max-height:160px;max-width:100%;border-radius:4px;">
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:0.68rem;font-weight:700;color:#10b981;margin-bottom:4px;">3. MULTI-CLASS OVERLAY</div>
+                        <div style="background:#020617;border-radius:var(--radius-sm);padding:4px;display:flex;align-items:center;justify-content:center;min-height:160px;">
+                            <img id="mri-seg-overlay-img" src="" alt="Overlay" style="max-height:160px;max-width:100%;border-radius:4px;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multi-Class Legend -->
+                <div style="margin-top:0.75rem;padding:0.65rem 0.85rem;background:#090d16;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.06);">
+                    <div style="font-size:0.68rem;font-weight:700;color:#94a3b8;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">Segmentation Class Legend:</div>
+                    <div style="display:flex;gap:1.2rem;flex-wrap:wrap;align-items:center;">
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span style="display:inline-block;width:12px;height:12px;background:#EF4444;border-radius:2px;box-shadow:0 0 6px rgba(239,68,68,0.4);"></span>
+                            <span style="font-size:0.75rem;color:#f87171;font-weight:600;">Glioma</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span style="display:inline-block;width:12px;height:12px;background:#F59E0B;border-radius:2px;box-shadow:0 0 6px rgba(245,158,11,0.4);"></span>
+                            <span style="font-size:0.75rem;color:#fbbf24;font-weight:600;">Meningioma</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span style="display:inline-block;width:12px;height:12px;background:#10B981;border-radius:2px;box-shadow:0 0 6px rgba(16,185,129,0.4);"></span>
+                            <span style="font-size:0.75rem;color:#34d399;font-weight:600;">Pituitary Tumor</span>
+                        </div>
+                    </div>
+                    <p style="font-size:0.72rem;color:#64748b;margin-top:0.4rem;margin-bottom:0;">
+                        Background / healthy tissue remains uncolored. ~40% opacity overlay with 2px class-specific boundary contours.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Results & Benchmark -->
+    <div>
+        <!-- Results Panel 1: Classification Mode -->
+        <div class="card" id="mri-classification-panel" style="display:none;">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Classification Output</h3>
+                    <p class="card-subtitle">EfficientNet-B0 probability distribution</p>
+                </div>
+                <span id="mri-res-badge" class="badge badge-success">No Tumor</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
+                <div class="metric-callout">
+                    <div class="metric-callout-title">Model Confidence</div>
+                    <div class="metric-callout-value" id="mri-res-confidence">0.00%</div>
+                </div>
+                <div class="metric-callout">
+                    <div class="metric-callout-title">Inference Time</div>
+                    <div class="metric-callout-value" id="mri-res-time">0.00s</div>
+                </div>
+            </div>
+
+            <!-- Calibrated Probability Bars -->
+            <div style="background:var(--bg-surface);padding:1.25rem;border-radius:var(--radius-md);border:1px solid var(--border-color);margin-bottom:1.25rem;">
+                <div style="font-weight:700;font-size:0.85rem;color:var(--text-main);margin-bottom:1rem;">Calibrated Class Probabilities</div>
+                
+                <div class="prob-bar-wrapper">
+                    <div class="prob-bar-label">
+                        <span style="color:var(--danger);font-weight:600;">Glioma</span>
+                        <span id="mri-prob-glioma-txt" class="mono">0.00%</span>
+                    </div>
+                    <div class="prob-bar-bg">
+                        <div id="mri-prob-glioma-bar" class="prob-bar-fill-tumor" style="width:0%;"></div>
+                    </div>
+                </div>
+
+                <div class="prob-bar-wrapper">
+                    <div class="prob-bar-label">
+                        <span style="color:var(--danger);font-weight:600;">Meningioma</span>
+                        <span id="mri-prob-meningioma-txt" class="mono">0.00%</span>
+                    </div>
+                    <div class="prob-bar-bg">
+                        <div id="mri-prob-meningioma-bar" class="prob-bar-fill-tumor" style="width:0%;"></div>
+                    </div>
+                </div>
+
+                <div class="prob-bar-wrapper">
+                    <div class="prob-bar-label">
+                        <span style="color:var(--success);font-weight:600;">No Tumor</span>
+                        <span id="mri-prob-notumor-txt" class="mono">0.00%</span>
+                    </div>
+                    <div class="prob-bar-bg">
+                        <div id="mri-prob-notumor-bar" class="prob-bar-fill-healthy" style="width:0%;"></div>
+                    </div>
+                </div>
+
+                <div class="prob-bar-wrapper" style="margin-bottom:0;">
+                    <div class="prob-bar-label">
+                        <span style="color:var(--danger);font-weight:600;">Pituitary Tumor</span>
+                        <span id="mri-prob-pituitary-txt" class="mono">0.00%</span>
+                    </div>
+                    <div class="prob-bar-bg">
+                        <div id="mri-prob-pituitary-bar" class="prob-bar-fill-tumor" style="width:0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modality-meta">
+                <div class="modality-meta-row">
+                    <span class="meta-label">Analysis ID:</span>
+                    <span class="meta-value mono" id="mri-res-id">--</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Target Architecture:</span>
+                    <span class="meta-value">EfficientNet-B0 (Keras 3)</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Explainability:</span>
+                    <span class="meta-value">Grad-CAM Activation Mapping (top_conv)</span>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:0.75rem;margin-top:1.25rem;">
+                <a id="mri-download-pdf-btn" href="#" class="btn btn-primary btn-sm" style="flex:1;justify-content:center;display:none;gap:6px;">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Download PDF
+                </a>
+                <a id="mri-view-report-btn" href="#" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;display:none;">
+                    View Report &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Results Panel 2: Segmentation Mode -->
+        <div class="card" id="mri-segmentation-panel" style="display:none;">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Segmentation Output</h3>
+                    <p class="card-subtitle">ResNet34 U-Net 4-class boundary localization</p>
+                </div>
+                <span id="mri-seg-badge" class="badge badge-danger">Tumor Detected</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
+                <div class="metric-callout">
+                    <div class="metric-callout-title">Confidence Score</div>
+                    <div class="metric-callout-value" id="mri-seg-confidence">0.00%</div>
+                </div>
+                <div class="metric-callout">
+                    <div class="metric-callout-title">Inference Time</div>
+                    <div class="metric-callout-value" id="mri-seg-time">0.00s</div>
+                </div>
+            </div>
+
+            <!-- Spatial Localization Metrics -->
+            <div style="background:var(--bg-surface);padding:1.25rem;border-radius:var(--radius-md);border:1px solid var(--border-color);margin-bottom:1.25rem;">
+                <div style="font-weight:700;font-size:0.85rem;color:var(--text-main);margin-bottom:0.75rem;">Quantitative Spatial Localization</div>
+                
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
+                    <div style="background:#0f172a;padding:10px;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.06);">
+                        <div style="font-size:0.7rem;color:#94a3b8;font-weight:600;">TUMOR PIXEL COUNT</div>
+                        <div style="font-size:1.15rem;font-weight:800;color:#38bdf8;" id="mri-seg-pixels-val">0 px</div>
+                    </div>
+                    <div style="background:#0f172a;padding:10px;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.06);">
+                        <div style="font-size:0.7rem;color:#94a3b8;font-weight:600;">BRAIN AREA COVERAGE</div>
+                        <div style="font-size:1.15rem;font-weight:800;color:#e2e8f0;" id="mri-seg-pct-val">0.0%</div>
+                    </div>
+                </div>
+
+                <!-- Per-Class Pixel Distribution -->
+                <div style="background:#0f172a;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.06);">
+                    <div style="font-size:0.7rem;color:#94a3b8;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Per-Class Pixel Distribution</div>
+                    <div style="display:flex;flex-direction:column;gap:6px;font-size:0.75rem;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span style="color:#f87171;font-weight:600;display:flex;align-items:center;gap:6px;">
+                                <span style="display:inline-block;width:9px;height:9px;background:#EF4444;border-radius:2px;"></span>Glioma
+                            </span>
+                            <span id="mri-seg-dist-glioma" class="mono" style="color:#cbd5e1;">0 px (0.0%)</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span style="color:#fbbf24;font-weight:600;display:flex;align-items:center;gap:6px;">
+                                <span style="display:inline-block;width:9px;height:9px;background:#F59E0B;border-radius:2px;"></span>Meningioma
+                            </span>
+                            <span id="mri-seg-dist-meningioma" class="mono" style="color:#cbd5e1;">0 px (0.0%)</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span style="color:#34d399;font-weight:600;display:flex;align-items:center;gap:6px;">
+                                <span style="display:inline-block;width:9px;height:9px;background:#10B981;border-radius:2px;"></span>Pituitary Tumor
+                            </span>
+                            <span id="mri-seg-dist-pituitary" class="mono" style="color:#cbd5e1;">0 px (0.0%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modality-meta">
+                <div class="modality-meta-row">
+                    <span class="meta-label">Analysis ID:</span>
+                    <span class="meta-value mono" id="mri-seg-id">--</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Target Architecture:</span>
+                    <span class="meta-value">U-Net (ResNet-34 Encoder &mdash; 4 Classes)</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Model Checkpoint:</span>
+                    <span class="meta-value mono">mri_4class_segmentation.pth</span>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:0.75rem;margin-top:1.25rem;">
+                <a id="mri-seg-download-pdf-btn" href="#" class="btn btn-primary btn-sm" style="flex:1;justify-content:center;display:none;gap:6px;">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Download PDF
+                </a>
+                <a id="mri-seg-view-report-btn" href="#" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;display:none;">
+                    View Report &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Model Benchmark Summary (Matches CT/PET card structure) -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title" id="mri-benchmark-title">Classification Benchmark</h3>
+                    <p class="card-subtitle" id="mri-benchmark-subtitle">Evaluation on independent Brain Tumor MRI Test Dataset</p>
+                </div>
+                <span class="badge badge-neutral" id="mri-benchmark-badge">Test Benchmark</span>
+            </div>
+
+            <!-- Table 1: Classification Benchmark -->
+            <table class="benchmark-table" id="mri-cls-benchmark-table">
+                <tbody>
+                    <tr>
+                        <td>Test Accuracy</td>
+                        <td class="benchmark-highlight">{{ mri_metrics.test_performance.accuracy }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Precision</td>
+                        <td class="benchmark-highlight">{{ mri_metrics.test_performance.precision }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Recall (Sensitivity)</td>
+                        <td>{{ mri_metrics.test_performance.recall }}%</td>
+                    </tr>
+                    <tr>
+                        <td>F1 Score</td>
+                        <td>{{ mri_metrics.test_performance.f1_score }}%</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Table 2: Segmentation Benchmark -->
+            <table class="benchmark-table" id="mri-seg-benchmark-table" style="display:none;">
+                <tbody>
+                    <tr>
+                        <td>Pixel Accuracy</td>
+                        <td class="benchmark-highlight">{{ mri_seg_metrics.test_performance.accuracy }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Precision</td>
+                        <td class="benchmark-highlight">{{ mri_seg_metrics.test_performance.precision }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Recall (Sensitivity)</td>
+                        <td>{{ mri_seg_metrics.test_performance.recall }}%</td>
+                    </tr>
+                    <tr>
+                        <td>F1 Score</td>
+                        <td>{{ mri_seg_metrics.test_performance.f1_score }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Test Loss</td>
+                        <td>{{ mri_seg_metrics.test_performance.test_loss }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div id="mri-seg-evaluation-disclaimer" style="display:none;font-size:0.69rem;color:#f59e0b;padding:8px 12px;background:rgba(245,158,11,0.08);border-radius:var(--radius-sm);margin-top:8px;border:1px solid rgba(245,158,11,0.2);">
+                <strong>Evaluation Note:</strong> {{ mri_seg_metrics.evaluation_note }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/mri.js') }}?v=2.2"></script>
+{% endblock %}

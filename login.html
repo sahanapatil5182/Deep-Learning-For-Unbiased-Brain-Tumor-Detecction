@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — Brain Tumor AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            padding: 1.5rem;
+        }
+        .auth-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 440px;
+            padding: 2.25rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .auth-header h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+            margin-bottom: 0.25rem;
+        }
+        .auth-header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.4rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            color: var(--text-main);
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--primary);margin-bottom:0.25rem;">
+                    Multimodal Analysis System
+                </div>
+                <h1>Brain Tumor Detection</h1>
+                <p>Sign in to access clinical neuro-imaging workspace</p>
+            </div>
+
+            <div id="auth-alert" style="display:none;padding:0.75rem 1rem;border-radius:var(--radius-md);font-size:0.85rem;margin-bottom:1.25rem;"></div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username or Email</label>
+                    <input type="text" id="username" class="form-input" placeholder="Enter your username or email" required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+                        <label class="form-label" for="password" style="margin-bottom:0;">Password</label>
+                    </div>
+                    <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" id="login-btn" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.75rem;font-size:0.95rem;margin-top:0.5rem;">
+                    Sign In to Workspace
+                </button>
+            </form>
+
+            <div style="text-align:center;margin-top:1.5rem;font-size:0.85rem;color:var(--text-muted);">
+                Don't have an account? <a href="{{ url_for('auth.register_page') }}" style="color:var(--primary);font-weight:600;text-decoration:none;">Register</a>
+            </div>
+            <div style="text-align:center;margin-top:0.75rem;font-size:0.8rem;">
+                <a href="{{ url_for('system.index') }}" style="color:var(--text-subtle);text-decoration:none;">&larr; Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            const alertEl = document.getElementById('auth-alert');
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            btn.disabled = true;
+            btn.textContent = 'Authenticating...';
+            alertEl.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.error || 'Authentication failed.');
+                }
+                window.location.href = data.redirect_url || '/analysis';
+            } catch (err) {
+                alertEl.style.display = 'block';
+                alertEl.style.background = '#fef2f2';
+                alertEl.style.color = '#b91c1c';
+                alertEl.style.border = '1px solid #fecaca';
+                alertEl.textContent = err.message;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sign In to Workspace';
+            }
+        });
+    </script>
+</body>
+</html>

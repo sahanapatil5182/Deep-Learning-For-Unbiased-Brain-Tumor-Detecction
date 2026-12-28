@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Multimodal Brain Tumor Analysis System{% endblock %}
+{% block page_title %}{% endblock %}
+
+{% block content %}
+<!-- Welcome greeting -->
+<div style="margin-bottom:1.5rem;">
+    <h2 style="font-size:1.5rem;font-weight:800;color:var(--text-main);letter-spacing:-0.02em;margin:0 0 0.25rem;">
+        Welcome back, {{ current_user.full_name.split(',')[0] if current_user else 'Clinician' }}
+    </h2>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin:0;">
+        Select a modality below to begin a new analysis session.
+    </p>
+</div>
+
+<!-- Modality Quick Access Hub -->
+<div class="modality-grid">
+    <!-- MRI Card -->
+    <div class="modality-card mri-card">
+        <div>
+            <div class="modality-header">
+                <div class="modality-icon mri-icon">MRI</div>
+                <span id="mri-model-status" class="badge badge-success">Loaded</span>
+            </div>
+            <h3 class="modality-title">MRI Segmentation</h3>
+            <p class="modality-desc">Upload 2D MRI brain scans for automated tumor boundary delineation.</p>
+            <div class="modality-meta">
+                <div class="modality-meta-row">
+                    <span class="meta-label">Architecture:</span>
+                    <span class="meta-value">ResNet34-UNet</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Task:</span>
+                    <span class="meta-value">Binary Tumor Mask</span>
+                </div>
+            </div>
+        </div>
+        <a href="{{ url_for('system.mri_page') }}" class="btn btn-primary" style="width:100%;">Analyze MRI</a>
+    </div>
+
+    <!-- CT Card -->
+    <div class="modality-card ct-card">
+        <div>
+            <div class="modality-header">
+                <div class="modality-icon ct-icon">CT</div>
+                <span id="ct-model-status" class="badge badge-success">Loaded</span>
+            </div>
+            <h3 class="modality-title">CT Classification</h3>
+            <p class="modality-desc">Screen CT scans for neoplasm presence with calibrated probabilities.</p>
+            <div class="modality-meta">
+                <div class="modality-meta-row">
+                    <span class="meta-label">Architecture:</span>
+                    <span class="meta-value">EfficientNet-B0</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Output:</span>
+                    <span class="meta-value">Healthy vs Tumor</span>
+                </div>
+            </div>
+        </div>
+        <a href="{{ url_for('system.ct_page') }}" class="btn btn-primary" style="width:100%;">Analyze CT</a>
+    </div>
+
+    <!-- PET Card -->
+    <div class="modality-card pet-card">
+        <div>
+            <div class="modality-header">
+                <div class="modality-icon pet-icon">PET</div>
+                <span id="pet-model-status" class="badge badge-neutral">Standby</span>
+            </div>
+            <h3 class="modality-title">PET 3D Analysis</h3>
+            <p class="modality-desc">Reconstruct 3D DICOM volumes and analyze metabolic tracer uptake.</p>
+            <div class="modality-meta">
+                <div class="modality-meta-row">
+                    <span class="meta-label">Algorithm:</span>
+                    <span class="meta-value">nnU-Net 3D Volume</span>
+                </div>
+                <div class="modality-meta-row">
+                    <span class="meta-label">Series Support:</span>
+                    <span class="meta-value">DICOM Multi-Slice / ZIP</span>
+                </div>
+            </div>
+        </div>
+        <a href="{{ url_for('system.pet_page') }}" class="btn btn-primary" style="width:100%;">Analyze PET</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Update model status badges from API
+fetch('/api/models/status').then(r => r.json()).then(data => {
+    if (!data.success) return;
+    const m = data.models || {};
+    const setStatus = (id, loaded) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = loaded ? 'Loaded' : 'Offline';
+        el.className   = 'badge ' + (loaded ? 'badge-success' : 'badge-danger');
+    };
+    setStatus('mri-model-status', m.mri?.loaded);
+    setStatus('ct-model-status',  m.ct?.loaded);
+    setStatus('pet-model-status', m.pet?.loaded);
+}).catch(() => {});
+</script>
+{% endblock %}

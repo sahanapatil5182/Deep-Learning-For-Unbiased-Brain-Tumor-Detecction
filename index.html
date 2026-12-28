@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Brain Tumor AI — Multimodal Neuro-Imaging Analysis Platform synthesizing MRI, CT, and PET deep learning models for clinical decision support.">
+    <title>Deep Learning For Unbiased Brain Tumor Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        .landing-header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .landing-nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+        }
+        .landing-hero {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 5rem 1.5rem 4rem 1.5rem;
+            text-align: center;
+        }
+
+        .landing-title {
+            font-size: 2.75rem;
+            font-weight: 900;
+            color: var(--text-main);
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+            margin-bottom: 1.25rem;
+        }
+        .landing-lead {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 780px;
+            margin: 0 auto 2.25rem auto;
+        }
+        .landing-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem 4rem 1.5rem;
+        }
+        .pillar-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .pillar-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07);
+            border-color: #cbd5e1;
+        }
+        .pillar-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+        }
+        .feature-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            margin-bottom: 0.6rem;
+        }
+        .landing-section {
+            padding: 4.5rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .landing-section-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body style="background:#ffffff;">
+
+    <!-- Top Navigation -->
+    <header class="landing-header">
+        <div class="landing-nav">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div>
+                    <h2 style="font-size:1.2rem;font-weight:800;color:var(--text-main);letter-spacing:-0.02em;margin:0;">Brain Tumor AI</h2>
+                    <span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--primary);">Multimodal Analysis</span>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:1.5rem;">
+                <nav style="display:flex;gap:1.25rem;font-size:0.9rem;font-weight:600;">
+                    <a href="{{ url_for('system.about_page') }}" style="color:var(--text-muted);text-decoration:none;transition:color 0.2s ease;">About Us</a>
+                    <a href="{{ url_for('system.performance_page') }}" style="color:var(--text-muted);text-decoration:none;transition:color 0.2s ease;">Model Performance</a>
+                </nav>
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <a href="{{ url_for('auth.login_page') }}" class="btn btn-secondary btn-sm">Sign In</a>
+                    <a href="{{ url_for('auth.register_page') }}" class="btn btn-primary btn-sm">Register</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="landing-hero">
+        <h1 class="landing-title">
+            Deep Learning For Unbiased<br>Brain Tumor Detection
+        </h1>
+        <p class="landing-lead">
+            An advanced clinical decision-support architecture integrating trained deep neural networks across <strong>Magnetic Resonance Imaging (MRI)</strong>, <strong>Computed Tomography (CT)</strong>, and <strong>Positron Emission Tomography (PET)</strong> for rapid lesion detection, classification, and 3D volumetric tumor quantification.
+        </p>
+        <div style="display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;">
+            <a href="{{ url_for('system.about_page') }}" class="btn btn-primary" style="padding:0.85rem 1.75rem;font-size:1rem;">
+                About the System &rarr;
+            </a>
+            <a href="{{ url_for('system.performance_page') }}" class="btn btn-secondary" style="padding:0.85rem 1.75rem;font-size:1rem;">
+                Model Performance
+            </a>
+            <a href="{{ url_for('auth.login_page') }}" class="btn btn-secondary" style="padding:0.85rem 1.75rem;font-size:1rem;">
+                Sign In to Workspace
+            </a>
+        </div>
+    </section>
+
+    <!-- 3 Modality Pillars -->
+    <div class="landing-grid-3">
+        <!-- MRI Card -->
+        <div class="pillar-card" style="border-top:4px solid #0284c7;">
+            <div>
+                <div class="pillar-icon-box" style="background:#e0f2fe;color:#0284c7;">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><circle cx="12" cy="12" r="4"></circle></svg>
+                </div>
+                <span class="badge badge-mri" style="margin-bottom:0.75rem;">MRI Modality</span>
+                <h3 style="font-size:1.25rem;font-weight:800;color:var(--text-main);margin-bottom:0.6rem;">MRI Segmentation</h3>
+                <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.5;margin-bottom:1.25rem;">
+                    UNet architecture with ResNet-34 backbone for automated pixel-level delineation of viable tumor cores, non-enhancing infiltration, and surrounding edema.
+                </p>
+                <div class="feature-row">
+                    <svg width="14" height="14" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>High-Contrast Colormap & Binary Masks</span>
+                </div>
+                <div class="feature-row">
+                    <svg width="14" height="14" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Spatial Bounding Box & Tumor Area (px)</span>
+                </div>
+                <div class="feature-row">
+                    <svg width="14" height="14" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>89.4% Validation Dice Benchmark</span>
+                </div>
+            </div>
+            <div style="margin-top:1.5rem;">
+                <a href="{{ url_for('system.mri_page') }}" class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;">Open MRI Workspace</a>
+            </div>
+        </div>
+
+        <!-- CT Card -->
+        <div class="pillar-card" style="border-top:4px solid #0f766e;">
+            <div>
+                <div class="pillar-icon-box" style="background:#ccfbf1;color:#0f766e;">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a7 7 0 0 0 7 7"></path></svg>
+                </div>
+                <span class="badge badge-ct" style="margin-bottom:0.75rem;">CT Modality</span>
+                <h3 style="font-size:1.25rem;font-weight:800;color:var(--text-main);margin-bottom:0.6rem;">CT Classification</h3>
+                <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.5;margin-bottom:1.25rem;">
+                    EfficientNet-B0 deep convolutional neural network for rapid screening, hyperdense lesion detection, hemorrhage discrimination, and density assessment.
+                </p>
+                <div class="feature-row">
+                    <svg width="14" height="14" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Multi-class Probability Distribution</span>
+                </div>
+                <div class="feature-row">
+                    <svg width="14" height="14" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Confidence Score & Decision Thresholds</span>
+                </div>
+                <div class="feature-row">
+                    <svg width="14" height="14" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>96.5% Benchmark Accuracy</span>
+                </div>
+            </div>
+            <div style="margin-top:1.5rem;">
+                <a href="{{ url_for('system.ct_page') }}" class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;">Open CT Workspace</a>
+            </div>
+        </div>
+
+        <!-- PET Card -->
+        <div class="pillar-card" style="border-top:4px solid #7c3aed;">
+            <div>
+                <div class="pillar-icon-box" style="background:#ede9fe;color:#7c3aed;">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                </div>
+                <span class="badge badge-pet" style="margin-bottom:0.75rem;">PET Modality</span>
+                <h3 style="font-size:1.25rem;font-weight:800;color:var(--text-main);margin-bottom:0.6rem;">PET 3D Volumetric Uptake</h3>
+                <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.5;margin-bottom:1.25rem;">
+                    State-of-the-art nnU-Net v2 3D PlainConvUNet 5-fold ensemble (292 training cases) for amino-acid radiotracer uptake segmentation and Gross Tumor Volume (GTV cm³) computation.
+                </p>
+                <div class="feature-row">
+                    <svg width="14" height="14" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>3D Gross Tumor Volume (cm³) & Voxels</span>
+                </div>
+                <div class="feature-row">
+                    <svg width="14" height="14" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Multi-Slice Turbo Heatmap & DICOM Viewer</span>
+                </div>
+                <div class="feature-row">
+                    <svg width="14" height="14" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>69.62% 5-Fold Mean Dice Benchmark</span>
+                </div>
+            </div>
+            <div style="margin-top:1.5rem;">
+                <a href="{{ url_for('system.pet_page') }}" class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;">Open PET Workspace</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow & Architecture Highlights -->
+    <section class="landing-section" style="background:#f8fafc;">
+        <div class="landing-section-inner">
+            <div style="text-align:center;max-width:700px;margin:0 auto 3rem auto;">
+                <h2 style="font-size:1.85rem;font-weight:800;color:var(--text-main);letter-spacing:-0.02em;margin-bottom:0.75rem;">
+                    End-to-End Clinical AI Pipeline
+                </h2>
+                <p style="font-size:0.95rem;color:var(--text-muted);line-height:1.5;">
+                    From raw DICOM ingestion and isotropic voxel resampling to multi-fold neural inference and downloadable PDF clinical reports.
+                </p>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:1.5rem;">
+                <div class="card" style="padding:1.5rem;">
+                    <div style="font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:0.5rem;">01</div>
+                    <strong style="font-size:1rem;color:var(--text-main);">Multi-Slice Ingestion</strong>
+                    <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.4;margin-top:0.4rem;">
+                        Reads single images, multi-file DICOM series, or ZIP archives, validating image position, orientation, and pixel spacing.
+                    </p>
+                </div>
+                <div class="card" style="padding:1.5rem;">
+                    <div style="font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:0.5rem;">02</div>
+                    <strong style="font-size:1rem;color:var(--text-main);">Standardized Preprocessing</strong>
+                    <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.4;margin-top:0.4rem;">
+                        Executes 3D isotropic resampling, CLAHE adaptive histogram equalization, and SUV normalization.
+                    </p>
+                </div>
+                <div class="card" style="padding:1.5rem;">
+                    <div style="font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:0.5rem;">03</div>
+                    <strong style="font-size:1rem;color:var(--text-main);">Ensemble Neural Inference</strong>
+                    <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.4;margin-top:0.4rem;">
+                        Applies 5-fold cross-validation deep models with Gaussian-weighted sliding window patches to prevent edge artifacts.
+                    </p>
+                </div>
+                <div class="card" style="padding:1.5rem;">
+                    <div style="font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:0.5rem;">04</div>
+                    <strong style="font-size:1rem;color:var(--text-main);">Downloadable PDF Reports</strong>
+                    <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.4;margin-top:0.4rem;">
+                        Generates institutional PDF diagnostic summaries with user ID, full scan overlays, spatial volumes, and clinical sign-off.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background:#ffffff;border-top:1px solid var(--border-color);padding:2.5rem 1.5rem;text-align:center;font-size:0.85rem;color:var(--text-muted);">
+        <div style="max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+            <div>
+                <strong>Brain Tumor AI</strong> &bull; Multimodal Analysis System
+            </div>
+            <div style="display:flex;gap:1.5rem;">
+                <a href="{{ url_for('system.about_page') }}" style="color:var(--text-muted);text-decoration:none;">About Us</a>
+                <a href="{{ url_for('system.performance_page') }}" style="color:var(--text-muted);text-decoration:none;">Model Performance</a>
+                <a href="{{ url_for('system.new_analysis') }}" style="color:var(--primary);text-decoration:none;font-weight:600;">Analysis</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
